@@ -30,6 +30,17 @@ describe('podlytics', () => {
     expect(await measured({}, NOW)).toEqual({});
   });
 
+  test('reads at most 2000 rows and asks D1 again only after 6 hours', async () => {
+    const env = seeded();
+    for (let i = 0; i < 2100; i++) env.DB.raw.query('INSERT INTO calls (login, at, kind, provider, ref, status, ms) VALUES (?, ?, ?, ?, ?, ?, ?)').run('carol', '2026-11-12T11:00:00.000Z', 'run', 'e2b', 'r', 200, 10);
+    const first = await measured(env, NOW);
+    expect(first.e2b.run.n).toBe(2000); // the cap: the 2100 newest rows are cut to 2000
+    expect(first.daytona).toBeUndefined();
+    env.DB.raw.query('DELETE FROM calls').run();
+    expect(await measured(env, new Date(NOW.getTime() + 5 * 3600_000))).toBe(first); // inside 6 hours: no D1 read
+    expect(await measured(env, new Date(NOW.getTime() + 7 * 3600_000))).toEqual({}); // after 6 hours: read again
+  });
+
   test('every real provider is charted with a price per size; demo is not', () => {
     const d = podlyticsData(PROVIDERS, {});
     const ids = d.map((p) => p.id);
