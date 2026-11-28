@@ -218,7 +218,7 @@ async function handleCore(request, env = {}, opts = {}) {
     const key = new Request(new URL('/podlytics', request.url).href);
     const cached = cache && (await cache.match(key).catch(() => null));
     if (cached) return cached;
-    const res = html(podlyticsPage(podlyticsData(providers, await measured(env))), 200, { 'cache-control': 'public, max-age=3600' });
+    const res = html(podlyticsPage(podlyticsData(providers, await measured(env))), 200, { 'cache-control': 'public, max-age=21600' });
     if (cache) await cache.put(key, res.clone()).catch(() => {});
     return res;
   }

@@ -23,8 +23,10 @@ const DAYS = 30;
 
 const pct = (sorted, p) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p + 0.5))] : null);
 
-// The usage log is read at most once an hour per isolate: the scan is the biggest D1 read on the Worker (free plan: 5M rows a day).
-const MEASURED_TTL = 3600_000;
+// The usage log is read at most once every 6 hours per isolate, and at most SCAN_ROWS rows at a time: the scan is the biggest D1 read on the
+// Worker (free plan: 5M rows a day), and the Cache API is per data centre, so every colo that gets a visit pays for its own scan.
+const MEASURED_TTL = 6 * 3600_000;
+const SCAN_ROWS = 2000;
 const memo = new WeakMap();
 
 // Speed and success per provider and call kind, from the usage log.
@@ -40,8 +42,8 @@ export async function measured(env, now = new Date()) {
 
 async function scan(env, now) {
   const since = new Date(now.getTime() - DAYS * 864e5).toISOString();
-  const res = await env.DB.prepare('SELECT provider, kind, status, ms FROM calls WHERE at >= ? AND provider IS NOT NULL ORDER BY at DESC LIMIT 5000')
-    .bind(since)
+  const res = await env.DB.prepare('SELECT provider, kind, status, ms FROM calls WHERE at >= ? AND provider IS NOT NULL ORDER BY at DESC LIMIT ?')
+    .bind(since, SCAN_ROWS)
     .all()
     .catch(() => null);
   if (!res) return null;
