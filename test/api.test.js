@@ -8,8 +8,8 @@ import { fakeD1 } from './d1.js';
 const SCHEMA = readFileSync(new URL('../schema.sql', import.meta.url), 'utf8');
 const db = () => fakeD1(SCHEMA);
 // Everything fleet stored, as one string, to check that no secret ever lands there.
-const dump = (env) => JSON.stringify([env.DB.raw.query('SELECT * FROM keys').all(), env.DB.raw.query('SELECT * FROM pods').all()]);
-const podsOf = (env, login) => env.DB.raw.query('SELECT * FROM pods WHERE login = ? ORDER BY n DESC').all(login).map((r) => ({ ...r, movedFrom: JSON.parse(r.moved_from), failedStart: r.failed_start ? JSON.parse(r.failed_start) : undefined }));
+const dump = (env) => JSON.stringify([env.DB.raw.query('SELECT * FROM fleet_keys').all(), env.DB.raw.query('SELECT * FROM fleet_pods').all()]);
+const podsOf = (env, login) => env.DB.raw.query('SELECT * FROM fleet_pods WHERE login = ? ORDER BY n DESC').all(login).map((r) => ({ ...r, movedFrom: JSON.parse(r.moved_from), failedStart: r.failed_start ? JSON.parse(r.failed_start) : undefined }));
 const provider = (name, price, fail = false) => ({
   label: name,
   keyHeader: `X-${name}-Key`,
@@ -133,7 +133,7 @@ describe('cabinet', () => {
   });
   test('revoke stops a key working', async () => {
     const { env, key, page } = await setup();
-    const id = env.DB.raw.query("SELECT id FROM keys WHERE login = 'octo'").get().id;
+    const id = env.DB.raw.query("SELECT id FROM fleet_keys WHERE login = 'octo'").get().id;
     expect((await page('POST', `/console/keys/${id}/revoke`)).status).toBe(200);
     const r = await handle(new Request(`${ORIGIN}/v1/pods`, { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: '{}' }), env, { providers });
     expect(r.status).toBe(401);
@@ -208,7 +208,7 @@ describe('free-plan guards and demo pods', () => {
   test('the daily pod cap answers 429 without starting anything', async () => {
     const { env, req } = await setup();
     const day = new Date().toISOString();
-    const insert = env.DB.raw.prepare("INSERT INTO pods (login, started, moved_from) VALUES ('octo', ?, '[]')");
+    const insert = env.DB.raw.prepare("INSERT INTO fleet_pods (login, started, moved_from) VALUES ('octo', ?, '[]')");
     for (let i = 0; i < 300; i++) insert.run(day);
     const r = await req('POST', '/v1/pods', {});
     expect(r.status).toBe(429);
@@ -283,10 +283,10 @@ describe('screens from the owner: get started, catalog, usage, limits, pricing, 
     await req('POST', `/v1/pods/${pod.id}/run`, { command: 'ls' });
     await req('DELETE', `/v1/pods/${pod.id}`);
     await req('POST', '/v1/pods', {}, { 'X-mid-Key': '' });
-    const rows = env.DB.raw.query("SELECT kind, status, provider, ref FROM calls WHERE login = 'octo' ORDER BY n").all();
+    const rows = env.DB.raw.query("SELECT kind, status, provider, ref FROM fleet_calls WHERE login = 'octo' ORDER BY n").all();
     expect(rows.map((r) => `${r.kind}:${r.status}`)).toEqual(['start:201', 'run:200', 'stop:200', 'start:502']);
     expect(rows[0]).toMatchObject({ provider: 'mid', ref: 'pod_mid_one' });
-    expect(env.DB.raw.query("SELECT error FROM calls WHERE status = 502").get().error).toBe('no provider could start a pod: cheap down');
+    expect(env.DB.raw.query("SELECT error FROM fleet_calls WHERE status = 502").get().error).toBe('no provider could start a pod: cheap down');
     expect(JSON.stringify(rows)).not.toContain('secret-token');
     const usage = await (await page('GET', '/console?section=usage')).text();
     expect(usage).toContain('pod_mid_one');
@@ -322,7 +322,7 @@ test('with waitUntil, the usage log is written after the answer and still lands'
   expect(r.status).toBe(201);
   expect(later).toHaveLength(1);
   await Promise.all(later);
-  expect(env.DB.raw.query("SELECT kind, status FROM calls").all()).toEqual([{ kind: 'start', status: 201 }]);
+  expect(env.DB.raw.query("SELECT kind, status FROM fleet_calls").all()).toEqual([{ kind: 'start', status: 201 }]);
 });
 
 describe('connect button for the browser extension', () => {
@@ -367,7 +367,7 @@ describe('connect a provider once', () => {
     const { env, key, page } = await connectedSetup();
     await page('POST', '/console/providers/mid/connect', { key: 'mid-secret-key-1234' });
     expect(await (await page('POST', '/console/providers/mid/disconnect')).text()).toContain('mid disconnected');
-    expect(env.DB.raw.query('SELECT COUNT(*) AS c FROM provider_keys').get().c).toBe(0);
+    expect(env.DB.raw.query('SELECT COUNT(*) AS c FROM fleet_provider_keys').get().c).toBe(0);
     const call = await handle(new Request(`${ORIGIN}/v1/pods`, { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: '{"provider":"mid"}' }), env, { providers });
     expect(call.status).toBe(400);
   });
@@ -397,12 +397,12 @@ describe('connect a provider once', () => {
     let html = await (await page('GET', '/console?section=providers')).text();
     expect(html).toContain('the cheapest provider you have connected');
     expect(await (await page('POST', '/console/default', { provider: 'mid' })).text()).toContain('Pick Demo or a provider you have connected');
-    expect(env.DB.raw.query('SELECT COUNT(*) AS c FROM prefs').get().c).toBe(0);
+    expect(env.DB.raw.query('SELECT COUNT(*) AS c FROM fleet_prefs').get().c).toBe(0);
     await page('POST', '/console/providers/mid/connect', { key: 'mid-secret-key-1234' });
     html = await (await page('POST', '/console/default', { provider: 'mid' })).text();
     expect(html).toContain('Your pods now start on');
     expect(html).toMatch(/id="prov-now">mid</);
-    expect(env.DB.raw.query('SELECT default_provider AS d FROM prefs').get().d).toBe('mid');
+    expect(env.DB.raw.query('SELECT default_provider AS d FROM fleet_prefs').get().d).toBe('mid');
     const t = await (await page('GET', '/console?section=try')).text();
     expect(t).toMatch(/<option value="mid" selected>/);
   });
@@ -499,7 +499,7 @@ describe('MCP', () => {
   test('the cabinet makes a read-only key', async () => {
     const { env, page } = await setup();
     await page('POST', '/console/keys', { name: 'monitor', scope: 'read' });
-    expect(env.DB.raw.query("SELECT scope FROM keys WHERE name = 'monitor'").get().scope).toBe('read');
+    expect(env.DB.raw.query("SELECT scope FROM fleet_keys WHERE name = 'monitor'").get().scope).toBe('read');
   });
   test('initialize and notification', async () => {
     const { req } = await setup();
@@ -530,10 +530,10 @@ describe('pod history', () => {
   });
   test('the usage log still works on a database made before detail existed', async () => {
     const { env, req } = await setup();
-    env.DB.raw.exec('DROP INDEX calls_login_ref; ALTER TABLE calls DROP COLUMN detail; ALTER TABLE calls DROP COLUMN exit_code;');
+    env.DB.raw.exec('DROP INDEX fleet_calls_login_ref; ALTER TABLE fleet_calls DROP COLUMN detail; ALTER TABLE fleet_calls DROP COLUMN exit_code;');
     const pod = await (await req('POST', '/v1/pods', {})).json();
     await req('POST', `/v1/pods/${pod.id}/run`, { command: 'ls' });
-    expect(env.DB.raw.query("SELECT COUNT(*) AS c FROM calls WHERE kind = 'run'").get().c).toBe(1);
+    expect(env.DB.raw.query("SELECT COUNT(*) AS c FROM fleet_calls WHERE kind = 'run'").get().c).toBe(1);
   });
   test('another account sees nothing of this pod', async () => {
     const { env, req } = await setup();

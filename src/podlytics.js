@@ -42,7 +42,7 @@ export async function measured(env, now = new Date()) {
 
 async function scan(env, now) {
   const since = new Date(now.getTime() - DAYS * 864e5).toISOString();
-  const res = await env.DB.prepare('SELECT provider, kind, status, ms FROM calls WHERE at >= ? AND provider IS NOT NULL ORDER BY at DESC LIMIT ?')
+  const res = await env.DB.prepare('SELECT provider, kind, status, ms FROM fleet_calls WHERE at >= ? AND provider IS NOT NULL ORDER BY at DESC LIMIT ?')
     .bind(since, SCAN_ROWS)
     .all()
     .catch(() => null);

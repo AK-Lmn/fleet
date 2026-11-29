@@ -33,7 +33,7 @@ const podRow = (r) => ({
 });
 
 export async function listKeys(env, login) {
-  const { results } = await env.DB.prepare('SELECT * FROM keys WHERE login = ? ORDER BY created DESC').bind(login).all();
+  const { results } = await env.DB.prepare('SELECT * FROM fleet_keys WHERE login = ? ORDER BY created DESC').bind(login).all();
   return results.map(keyRow);
 }
 
@@ -53,11 +53,11 @@ export async function createKey(env, login, name, scope = 'full') {
   };
   // A full key is written without the scope column, so a database not yet migrated still works.
   if (entry.scope === 'read') {
-    await env.DB.prepare('INSERT INTO keys (hash, id, login, name, hint, created, scope) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    await env.DB.prepare('INSERT INTO fleet_keys (hash, id, login, name, hint, created, scope) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .bind(entry.hash, entry.id, login, entry.name, entry.hint, entry.created, 'read')
       .run();
   } else {
-    await env.DB.prepare('INSERT INTO keys (hash, id, login, name, hint, created) VALUES (?, ?, ?, ?, ?, ?)')
+    await env.DB.prepare('INSERT INTO fleet_keys (hash, id, login, name, hint, created) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(entry.hash, entry.id, login, entry.name, entry.hint, entry.created)
       .run();
   }
@@ -65,7 +65,7 @@ export async function createKey(env, login, name, scope = 'full') {
 }
 
 export async function revokeKey(env, login, id) {
-  const r = await env.DB.prepare('DELETE FROM keys WHERE login = ? AND id = ?').bind(login, id).run();
+  const r = await env.DB.prepare('DELETE FROM fleet_keys WHERE login = ? AND id = ?').bind(login, id).run();
   const list = await listKeys(env, login);
   return r.meta.changes ? { list } : { error: 'No such key.', list };
 }
@@ -79,11 +79,11 @@ export async function loginForKey(env, key) {
 export async function accessForKey(env, key) {
   if (!key || !key.startsWith('fleet_') || !env.DB) return null;
   const hash = await sha256(key);
-  const row = await env.DB.prepare('SELECT * FROM keys WHERE hash = ?').bind(hash).first();
+  const row = await env.DB.prepare('SELECT * FROM fleet_keys WHERE hash = ?').bind(hash).first();
   if (!row) return null;
   if (Date.now() - Date.parse(row.last_used || 0) > DAY) {
     try {
-      await env.DB.prepare('UPDATE keys SET last_used = ? WHERE hash = ?').bind(nowIso(), hash).run();
+      await env.DB.prepare('UPDATE fleet_keys SET last_used = ? WHERE hash = ?').bind(nowIso(), hash).run();
     } catch {}
   }
   return { login: row.login, scope: row.scope === 'read' ? 'read' : 'full' };
@@ -93,14 +93,14 @@ export async function accessForKey(env, key) {
 export const podRef = (id) => String(id || '').split('~')[0];
 
 export async function listPods(env, login) {
-  const { results } = await env.DB.prepare('SELECT * FROM pods WHERE login = ? ORDER BY started DESC, n DESC LIMIT ?').bind(login, MAX_PODS).all();
+  const { results } = await env.DB.prepare('SELECT * FROM fleet_pods WHERE login = ? ORDER BY started DESC, n DESC LIMIT ?').bind(login, MAX_PODS).all();
   return results.map(podRow);
 }
 
 // How many pods this login started today: one indexed range read, no write.
 export async function podsStartedToday(env, login) {
   const day = nowIso().slice(0, 10);
-  const r = await env.DB.prepare('SELECT COUNT(*) AS c FROM pods WHERE login = ? AND started >= ?').bind(login, day).first();
+  const r = await env.DB.prepare('SELECT COUNT(*) AS c FROM fleet_pods WHERE login = ? AND started >= ?').bind(login, day).first();
   return r?.c ?? 0;
 }
 
@@ -113,16 +113,16 @@ const clip = (text) => {
 export async function recordPod(env, login, type, data) {
   const now = nowIso();
   if (type === 'created') {
-    await env.DB.prepare('INSERT INTO pods (login, ref, provider, cpu, ram, price, started, moved_from) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    await env.DB.prepare('INSERT INTO fleet_pods (login, ref, provider, cpu, ram, price, started, moved_from) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(login, podRef(data.id), data.provider, data.cpu, data.ram, data.pricePerHour ?? null, now, JSON.stringify((data.failed || []).map((f) => f.provider)))
       .run();
   } else if (type === 'failed') {
     const tried = (data.failed || []).map((f) => ({ provider: f.provider, error: clip(f.error) }));
-    await env.DB.prepare('INSERT INTO pods (login, cpu, ram, started, failed_start) VALUES (?, ?, ?, ?, ?)').bind(login, data.cpu, data.ram, now, JSON.stringify(tried)).run();
+    await env.DB.prepare('INSERT INTO fleet_pods (login, cpu, ram, started, failed_start) VALUES (?, ?, ?, ?, ?)').bind(login, data.cpu, data.ram, now, JSON.stringify(tried)).run();
   } else if (type === 'stopped') {
-    await env.DB.prepare('UPDATE pods SET stopped = ? WHERE login = ? AND ref = ? AND stopped IS NULL').bind(now, login, podRef(data.id)).run();
+    await env.DB.prepare('UPDATE fleet_pods SET stopped = ? WHERE login = ? AND ref = ? AND stopped IS NULL').bind(now, login, podRef(data.id)).run();
   } else if (type === 'gone') {
-    await env.DB.prepare('UPDATE pods SET gone = ? WHERE login = ? AND ref = ? AND gone IS NULL AND stopped IS NULL').bind(now, login, podRef(data.id)).run();
+    await env.DB.prepare('UPDATE fleet_pods SET gone = ? WHERE login = ? AND ref = ? AND gone IS NULL AND stopped IS NULL').bind(now, login, podRef(data.id)).run();
   }
 }
 
@@ -173,25 +173,25 @@ export function summarize(pods, now = new Date()) {
 export async function logCall(env, login, c) {
   const base = [login, nowIso(), c.kind, c.provider ?? null, c.id ? podRef(c.id) : null, c.status, Math.round(c.ms), c.error ? clip(c.error) : null];
   try {
-    await env.DB.prepare('INSERT INTO calls (login, at, kind, provider, ref, status, ms, error, detail, exit_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    await env.DB.prepare('INSERT INTO fleet_calls (login, at, kind, provider, ref, status, ms, error, detail, exit_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(...base, c.detail ? String(c.detail).slice(0, DETAIL_MAX) : null, Number.isInteger(c.exitCode) ? c.exitCode : null)
       .run();
   } catch {
     // A database made before detail and exit_code existed: keep the usage log working without them.
-    await env.DB.prepare('INSERT INTO calls (login, at, kind, provider, ref, status, ms, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(...base).run();
+    await env.DB.prepare('INSERT INTO fleet_calls (login, at, kind, provider, ref, status, ms, error) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(...base).run();
   }
 }
 
 // One pod's history, newest first: every start, run, write, read and stop that went through fleet.
 export async function listPodCalls(env, login, id, limit = 100) {
-  const { results } = await env.DB.prepare('SELECT * FROM calls WHERE login = ? AND ref = ? ORDER BY n DESC LIMIT ?').bind(login, podRef(id), limit).all();
+  const { results } = await env.DB.prepare('SELECT * FROM fleet_calls WHERE login = ? AND ref = ? ORDER BY n DESC LIMIT ?').bind(login, podRef(id), limit).all();
   return results;
 }
 
 export const callItem = (c) => ({ at: c.at, tool: c.kind, detail: c.detail ?? null, exitCode: c.exit_code ?? null, status: c.status, ms: c.ms, error: c.error ?? null });
 
 export async function listCalls(env, login, { errorsOnly = false, limit = 200 } = {}) {
-  const sql = `SELECT * FROM calls WHERE login = ?${errorsOnly ? ' AND status >= 400' : ''} ORDER BY at DESC, n DESC LIMIT ?`; // walks the calls_login_at index; ORDER BY n alone sorted every row of the account on each visit
+  const sql = `SELECT * FROM fleet_calls WHERE login = ?${errorsOnly ? ' AND status >= 400' : ''} ORDER BY at DESC, n DESC LIMIT ?`; // walks the fleet_calls_login_at index; ORDER BY n alone sorted every row of the account on each visit
   const { results } = await env.DB.prepare(sql).bind(login, limit).all();
   return results;
 }
@@ -201,7 +201,7 @@ export const LIMIT_DEFAULTS = { podsPerDay: PODS_PER_DAY, maxCpu: 16, maxRam: 64
 export const LIMIT_RANGES = { podsPerDay: [1, PODS_PER_DAY], maxCpu: [1, 16], maxRam: [1, 64], lifetimeMin: [5, 1440] };
 
 export async function getLimits(env, login) {
-  const r = await env.DB.prepare('SELECT * FROM limits WHERE login = ?').bind(login).first();
+  const r = await env.DB.prepare('SELECT * FROM fleet_limits WHERE login = ?').bind(login).first();
   if (!r) return { ...LIMIT_DEFAULTS };
   return { podsPerDay: r.pods_per_day, maxCpu: r.max_cpu, maxRam: r.max_ram, lifetimeMin: r.lifetime_min };
 }
@@ -219,7 +219,7 @@ export function checkLimits(input) {
 
 export async function setLimits(env, login, l) {
   await env.DB.prepare(
-    'INSERT INTO limits (login, pods_per_day, max_cpu, max_ram, lifetime_min, updated) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(login) DO UPDATE SET pods_per_day = excluded.pods_per_day, max_cpu = excluded.max_cpu, max_ram = excluded.max_ram, lifetime_min = excluded.lifetime_min, updated = excluded.updated',
+    'INSERT INTO fleet_limits (login, pods_per_day, max_cpu, max_ram, lifetime_min, updated) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(login) DO UPDATE SET pods_per_day = excluded.pods_per_day, max_cpu = excluded.max_cpu, max_ram = excluded.max_ram, lifetime_min = excluded.lifetime_min, updated = excluded.updated',
   )
     .bind(login, l.podsPerDay, l.maxCpu, l.maxRam, l.lifetimeMin, nowIso())
     .run();
@@ -232,7 +232,7 @@ export async function connectProvider(env, login, provider, key) {
   if (clean.length < 8 || clean.length > 400 || /\s/.test(clean)) return { error: 'That does not look like an API key. Paste the whole key, with no spaces.' };
   const sealed = await seal(env.PROVIDER_KEYS_SECRET, clean);
   await env.DB.prepare(
-    'INSERT INTO provider_keys (login, provider, sealed, hint, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT(login, provider) DO UPDATE SET sealed = excluded.sealed, hint = excluded.hint, created = excluded.created',
+    'INSERT INTO fleet_provider_keys (login, provider, sealed, hint, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT(login, provider) DO UPDATE SET sealed = excluded.sealed, hint = excluded.hint, created = excluded.created',
   )
     .bind(login, provider, sealed, clean.slice(-4), nowIso())
     .run();
@@ -240,18 +240,18 @@ export async function connectProvider(env, login, provider, key) {
 }
 
 export async function disconnectProvider(env, login, provider) {
-  await env.DB.prepare('DELETE FROM provider_keys WHERE login = ? AND provider = ?').bind(login, provider).run();
+  await env.DB.prepare('DELETE FROM fleet_provider_keys WHERE login = ? AND provider = ?').bind(login, provider).run();
 }
 
 // For pages: which providers are connected, never the key itself.
 export async function listConnections(env, login) {
-  const { results } = await env.DB.prepare('SELECT provider, hint, created FROM provider_keys WHERE login = ?').bind(login).all();
+  const { results } = await env.DB.prepare('SELECT provider, hint, created FROM fleet_provider_keys WHERE login = ?').bind(login).all();
   return Object.fromEntries(results.map((r) => [r.provider, { hint: r.hint, created: r.created }]));
 }
 
 // For pod calls: the decrypted keys, used for this call only. A key that no longer decrypts (secret changed) is skipped.
 export async function connectedKeys(env, login) {
-  const { results } = await env.DB.prepare('SELECT provider, sealed FROM provider_keys WHERE login = ?').bind(login).all();
+  const { results } = await env.DB.prepare('SELECT provider, sealed FROM fleet_provider_keys WHERE login = ?').bind(login).all();
   const out = {};
   for (const r of results) {
     try {
@@ -265,7 +265,7 @@ export async function connectedKeys(env, login) {
 
 export async function getDefaultProvider(env, login) {
   try {
-    const r = await env.DB.prepare('SELECT default_provider FROM prefs WHERE login = ?').bind(login).first();
+    const r = await env.DB.prepare('SELECT default_provider FROM fleet_prefs WHERE login = ?').bind(login).first();
     return r?.default_provider || null;
   } catch {
     return null; // table not created yet on this copy
@@ -273,7 +273,7 @@ export async function getDefaultProvider(env, login) {
 }
 
 export async function setDefaultProvider(env, login, provider) {
-  await env.DB.prepare('INSERT INTO prefs (login, default_provider, updated) VALUES (?, ?, ?) ON CONFLICT(login) DO UPDATE SET default_provider = excluded.default_provider, updated = excluded.updated')
+  await env.DB.prepare('INSERT INTO fleet_prefs (login, default_provider, updated) VALUES (?, ?, ?) ON CONFLICT(login) DO UPDATE SET default_provider = excluded.default_provider, updated = excluded.updated')
     .bind(login, provider, nowIso())
     .run();
 }
