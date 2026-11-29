@@ -6,7 +6,7 @@ compatibility_date = "2026-10-01"
 routes = [{ pattern = "fleet.flisk.si", custom_domain = true }]
 
 # Keys (hashes only) and pod facts. Never a provider key. Free plan: 100,000 rows written, 5 million read a day.
-# Tables: `bunx wrangler@4 d1 execute fleet --remote --file schema.sql`
+# Tables: `bunx wrangler@4 d1 execute flisk-inference --remote --file schema.sql`
 [[d1_databases]]
 binding = "DB"
 database_name = "flisk-inference"

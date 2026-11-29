@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Fleet is a Cloudflare Worker (`src/index.js`) with a D1 database named `fleet`. It stores users' provider keys encrypted and runs commands on their pods, so a wrong change is costly.
+Fleet is a Cloudflare Worker (`src/index.js`) with the shared D1 database `flisk-inference` (fleet tables are prefixed `fleet_`). It stores users' provider keys encrypted and runs commands on their pods, so a wrong change is costly.
 
 ## Check before you push
 
@@ -10,7 +10,7 @@ Fleet is a Cloudflare Worker (`src/index.js`) with a D1 database named `fleet`. 
 ## Never run without asking the user
 
 - Changing or rotating `PROVIDER_KEYS_SECRET` (`wrangler secret put PROVIDER_KEYS_SECRET`): every stored provider key becomes unreadable and every user has to reconnect. See the comment in `wrangler.toml`.
-- `wrangler d1 execute fleet --remote`: it changes the live schema and data. Edit `schema.sql` and tell the user which statement to run.
+- `wrangler d1 execute flisk-inference --remote`: it changes the live schema and data. Edit `schema.sql` and tell the user which statement to run.
 - `wrangler deploy` and any other `wrangler secret` command. Deploys are the user's call.
 
 `.claude/settings.json` makes Claude Code ask before these.
