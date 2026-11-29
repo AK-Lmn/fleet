@@ -17,11 +17,22 @@ export const BANNED = [
 
 const BANNED_RE = new RegExp(`(?<![\\w-])(${BANNED.join('|')})(?![\\w-])`, 'gi');
 
+// Drop <tag> spans by scanning, so text is measured the way a reader sees it (not a sanitizer).
+function dropTags(s) {
+  let out = '';
+  let depth = 0;
+  for (const ch of s) {
+    if (ch === '<') depth++;
+    else if (ch === '>' && depth > 0) depth--;
+    else if (depth === 0) out += ch;
+  }
+  return out;
+}
+
 const stripMd = (s) =>
-  s
+  dropTags(s)
     .replace(/`([^`]*)`/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
     .replace(/[*_#>]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
