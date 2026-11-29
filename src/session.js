@@ -9,6 +9,14 @@ async function hmac(secret, text) {
   return btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+// Constant-time compare, so the signature cannot be guessed byte by byte from response timing.
+function sameText(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 const secretOf = (env) => env.SESSION_SECRET || '';
 
 export async function makeSession(env, login, now = Date.now()) {
@@ -28,7 +36,7 @@ export async function readSession(env, request, now = Date.now()) {
   const sig = raw.slice(at + 1);
   const [login, exp] = [body.slice(0, body.lastIndexOf('.')), Number(body.slice(body.lastIndexOf('.') + 1))];
   if (!login || !(exp > now)) return null;
-  if ((await hmac(secretOf(env), body)) !== sig) return null;
+  if (!sameText(await hmac(secretOf(env), body), sig)) return null;
   return { login };
 }
 

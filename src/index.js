@@ -28,6 +28,8 @@ const SECURITY = {
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const html = (body, status = 200, extra = {}) => new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SECURITY, ...extra } });
+// DEV_LOGIN signs anyone in without GitHub, so it only works on a local or test host, never on a real domain.
+export const isLocalHost = (h) => h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || /\.(localhost|test)$/.test(h);
 const redirect = (location, extra = {}) => new Response(null, { status: 303, headers: { location, ...extra } });
 
 // The provider keys for one call: keys the user connected in the cabinet, then any sent in headers (headers win).
@@ -240,7 +242,7 @@ async function handleCore(request, env = {}, opts = {}) {
     if (!env.DB || !env.SESSION_SECRET) return html(messagePage('Sign-in is not set up', 'This copy of fleet has no key store or session secret yet.'), 503);
     const next = safeNext(url.searchParams.get('next'));
     if (await readSession(env, request)) return redirect(next);
-    if (env.DEV_LOGIN) return redirect(next, { 'set-cookie': await makeSession(env, env.DEV_LOGIN) });
+    if (env.DEV_LOGIN && isLocalHost(url.hostname)) return redirect(next, { 'set-cookie': await makeSession(env, env.DEV_LOGIN) });
     if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return html(messagePage('Sign-in is not set up', 'GitHub sign-in has not been connected yet.'), 503);
     const state = crypto.randomUUID();
     const headers = new Headers({ location: githubAuthorizeUrl({ ...env, PUBLIC_ORIGIN: origin }, state) });
@@ -462,5 +464,5 @@ export async function handle(request, env = {}, opts = {}) {
 export default {
   // waitUntil lets the usage log be written after the answer is sent, so logging adds no time to a call.
   fetch: async (request, env, ectx) =>
-    withSecurityHeaders(await handle(request, env, { waitUntil: ectx?.waitUntil ? (p) => ectx.waitUntil(p) : null }).catch((e) => json(500, { error: 'fleet failed: ' + String(e?.message || e).slice(0, 200) }))),
+    withSecurityHeaders(await handle(request, env, { waitUntil: ectx?.waitUntil ? (p) => ectx.waitUntil(p) : null }).catch((e) => (console.error('fleet failed:', e), json(500, { error: 'fleet failed' })))),
 };

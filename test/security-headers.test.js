@@ -58,3 +58,22 @@ describe('security headers', () => {
     baseline(res);
   });
 });
+
+describe('hardening', () => {
+  test('DEV_LOGIN only signs in on a local or test host', async () => {
+    const { handle, isLocalHost } = await import('../src/index.js');
+    expect(isLocalHost('localhost')).toBe(true);
+    expect(isLocalHost('fleet.test')).toBe(true);
+    expect(isLocalHost('fleet.flisk.si')).toBe(false);
+    expect(isLocalHost('evil-localhost.com')).toBe(false);
+    const env = { DB: {}, PUBLIC_ORIGIN: 'https://fleet.flisk.si', SESSION_SECRET: 's3cret', DEV_LOGIN: 'octo', GITHUB_CLIENT_ID: 'x', GITHUB_CLIENT_SECRET: 'y' };
+    const r = await handle(new Request('https://fleet.flisk.si/auth/start', { redirect: 'manual' }), env, {});
+    expect(r.headers.get('set-cookie') || '').not.toContain('fleet_sess');
+  });
+  test('an unexpected error does not leak its message', async () => {
+    const worker = (await import('../src/index.js')).default;
+    const r = await worker.fetch(new Request('https://fleet.test/console', { headers: { cookie: 'x' } }), { get DB() { throw new Error('secret detail'); } }, {});
+    expect(r.status).toBe(500);
+    expect(await r.text()).not.toContain('secret detail');
+  });
+});
