@@ -27,6 +27,8 @@ jobs:
         with:
           bun-version: 1.4.3
       - run: bun test
+      - name: Grasp guard (a newcomer can repeat the core of each text)
+        run: bun scripts/grasp.mjs
 
   worker:
     name: Worker bundle
