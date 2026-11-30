@@ -5,7 +5,8 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 import { logoSvg } from './logos.js';
 import { STR } from './strings.js';
-import { headTags, ICON_TAGS, jsonLd, PAGES, SKIP_CSS, SKIP_LINK } from './seo.js';
+import { HI_KEY_TEXT, HI_STATUS } from './i18n-hi.js';
+import { headTags, HOME, ICON_TAGS, jsonLd, PAGE_PATH, PAGES, SKIP_CSS, SKIP_LINK } from './seo.js';
 
 export const FONTS =
   '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
@@ -150,14 +151,14 @@ const COPY_JS = `<script>document.querySelectorAll('[data-copy]').forEach(b=>b.a
 // The standard second-level header shared by the Flisk product sites (fleet, host): brand name (wordmark only, the org bar above carries the icon) on the left,
 // mono nav on the right, green call-to-action. nav items: [href, label, extra class]. Keep in step with flisk-sh/host src/page.js.
 export const topbar = ({ name, nav, cta, sw = [], current = '', lang = 'en' }) =>
-  `<div class="top m"><a class="brand" href="${lang === 'nl' ? '/nl' : '/'}" aria-label="${esc(name)} ${STR[lang].homeAria}"><b>${esc(name)}</b></a>` +
+  `<div class="top m"><a class="brand" href="${HOME[lang] || '/'}" aria-label="${esc(name)} ${STR[lang].homeAria}"><b>${esc(name)}</b></a>` +
   (sw.length ? `<div class="swp"><span aria-label="${esc(STR[lang].switchAria)}">${sw.map(([href, label, on]) => `<a${on ? ' class="on" aria-current="true"' : ''} href="${esc(href)}"><i></i>${esc(label)}</a>`).join('')}</span></div>` : '') +
   `<nav aria-label="${esc(name)}">${nav.map(([href, label, cls = '']) => `<a${cls ? ` class="${cls}"` : ''} href="${esc(href)}"${href === current ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>` +
   `<span data-flisk-login hidden></span>` +
   `<a class="cta" href="${esc(cta[0])}">${esc(cta[1])} <i aria-hidden="true">→</i></a></div>`;
 // The product switch: fleet, its podlytics page and host (free places to run a fleet pod). Same on all three pages.
 export const fleetSwitch = (lang = 'en') => [
-  [lang === 'nl' ? '/nl' : '/', 'fleet', true],
+  [HOME[lang] || '/', 'fleet', true],
   ['/podlytics', 'podlytics'],
   ['https://host.flisk.si', 'host'],
 ];
@@ -176,9 +177,9 @@ export const fleetNav = (lang = 'en') => {
 export const FLEET_NAV = fleetNav('en');
 
 export const shell = (title, body, extraCss = '', meta = null) => {
-const lang = meta?.lang === 'nl' ? 'nl' : 'en';
+const lang = ['nl', 'hi'].includes(meta?.lang) ? meta.lang : 'en';
 const s = STR[lang];
-const home = lang === 'nl' ? '/nl' : '/';
+const home = HOME[lang];
 return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -203,7 +204,7 @@ ${topbar({ name: 'Fleet', current: meta?.path, nav: fleetNav(lang), sw: fleetSwi
 <main id="main">${body}</main>
 <footer>
 <div class="foot-grid">
-<div><a class="logo" href="${home}">${FLEET_MARK}fleet</a><div><a class="b inv" href="/console?section=try" style="display:inline-block;margin:0">${s.footTry}</a></div><span class="m" style="color:var(--dim)">${s.footBeta}</span><span class="m" style="color:var(--dim);display:block;margin-top:10px">${s.langLabel}: ${lang === 'en' ? '<b>English</b>' : '<a href="/?lang=en" hreflang="en" lang="en" style="display:inline;padding:0">English</a>'} · ${lang === 'nl' ? '<b>Nederlands</b>' : '<a href="/nl" hreflang="nl" lang="nl" style="display:inline;padding:0">Nederlands</a>'}</span></div>
+<div><a class="logo" href="${home}">${FLEET_MARK}fleet</a><div><a class="b inv" href="/console?section=try" style="display:inline-block;margin:0">${s.footTry}</a></div><span class="m" style="color:var(--dim)">${s.footBeta}</span><span class="m" style="color:var(--dim);display:block;margin-top:10px">${s.langLabel}: ${lang === 'en' ? '<b>English</b>' : '<a href="/?lang=en" hreflang="en" lang="en" style="display:inline;padding:0">English</a>'} · ${lang === 'nl' ? '<b>Nederlands</b>' : '<a href="/nl" hreflang="nl" lang="nl" style="display:inline;padding:0">Nederlands</a>'} · ${lang === 'hi' ? '<b>हिन्दी</b>' : '<a href="/hi/" hreflang="hi" lang="hi" style="display:inline;padding:0">हिन्दी</a>'}</span></div>
 <div><span class="m h">${s.footProduct}</span><a href="/pricing">${s.footPricing}</a><a href="/podlytics">Podlytics</a><a href="/docs">Docs</a><a href="/SKILL.md">SKILL.md</a><a href="/console">Console</a></div>
 <div><span class="m h">${s.footFlisk}</span><a href="https://flisk.sh">${s.footCli}</a><a href="https://inference.flisk.si">Inference</a><a href="https://gardener.flisk.si">Gardener</a><a href="https://flisk.si">${s.footAll}</a></div>
 <div><span class="m h">${s.footSource}</span><a href="https://github.com/sponsors/flisk-sh">${s.footSponsor}</a><a href="https://github.com/flisk-sh/fleet">${s.footGithub}</a><a href="https://github.com/flisk-sh/fleet/issues">${s.footBug}</a><a href="https://github.com/flisk-sh/fleet#what-fleet-stores">${s.footStores}</a></div>
@@ -287,7 +288,7 @@ export const statusTag = (p, lang = 'en') => {
       : p.status === 'blocked'
         ? p.blocker || ''
         : 'Built from the provider\'s docs and tested against fake replies. Should work; waiting for a test on a real account.';
-  return `<span class="st ${p.status === 'working' ? 'ok' : p.status}" title="${esc(tip)}">${p.status === 'working' ? '<i></i>' : ''}${esc(lang === 'nl' ? { working: 'Werkt', untested: 'Niet getest', blocked: 'Geblokkeerd' }[p.status] || p.stateLabel : p.stateLabel || (p.status === 'working' ? 'Working' : 'Untested'))}</span>`;
+  return `<span class="st ${p.status === 'working' ? 'ok' : p.status}" title="${esc(tip)}">${p.status === 'working' ? '<i></i>' : ''}${esc(lang === 'hi' ? HI_STATUS[p.status] || p.stateLabel : lang === 'nl' ? { working: 'Werkt', untested: 'Niet getest', blocked: 'Geblokkeerd' }[p.status] || p.stateLabel :p.stateLabel || (p.status === 'working' ? 'Working' : 'Untested'))}</span>`;
 };
 
 // "2 working · 5 untested · 4 blocked", leaving out a state nobody is in.
@@ -301,7 +302,7 @@ export const stateCounts = (prices, lang = 'en') =>
 // The standard free-key button: GitHub sign-in (extra params are ignored by /auth/start), back to the keys page. utm_* are read by analytics.flisk.si.
 const KEY_CTA = '/auth/start?next=' + encodeURIComponent('/console?section=keys') + '&utm_source=fleet&utm_medium=cta&utm_campaign=free-key';
 
-const KEY_TEXT = { en: ['Get a free API key', 'No card. Sign in with GitHub.'], nl: ['Haal een gratis API-sleutel op', 'Geen kaart. Log in met GitHub.'] };
+const KEY_TEXT = { en: ['Get a free API key', 'No card. Sign in with GitHub.'], nl: ['Haal een gratis API-sleutel op', 'Geen kaart. Log in met GitHub.'], hi: HI_KEY_TEXT };
 
 export function homePage({ origin, prices, size, lang = 'en' }) {
   const s = STR[lang];
@@ -322,7 +323,7 @@ export function homePage({ origin, prices, size, lang = 'en' }) {
     `<section class="hero">
 <div class="l">
 <div>
-<a class="logo" href="${lang === 'nl' ? '/nl' : '/'}">${FLEET_MARK}fleet</a>
+<a class="logo" href="${HOME[lang]}">${FLEET_MARK}fleet</a>
 <div class="pillrow" style="margin-top:28px"><span class="pill"><i></i>${s.pill(stateCounts(prices, lang))}</span></div>
 <h1>${s.h1}</h1>
 <p class="lede">${s.lede}</p>
@@ -407,7 +408,7 @@ ${rows}
 } } }</pre>
 </section>`,
     '',
-    { path: lang === 'nl' ? '/nl' : '/', lang, title: s.title, description: s.description, jsonLd: jsonLd(lang) },
+    { path: PAGE_PATH[lang], lang, title: s.title, description: s.description, jsonLd: jsonLd(lang) },
   );
 }
 

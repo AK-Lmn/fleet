@@ -207,6 +207,11 @@ async function handleCore(request, env = {}, opts = {}) {
 
   // The home page speaks the visitor's language: ?lang= (the switcher, which also remembers it in a cookie), then that
   // cookie, then Accept-Language. /nl is always Dutch so it can be linked and indexed. Responses vary on both headers.
+  // /hi and /hi/ are always Hindi, whatever the browser asks for: it is a page you link to, never picked for a visitor, so no
+  // cookie and no Vary. The cache and the language stay the same for everyone.
+  if ((request.method === 'GET' || request.method === 'HEAD') && path === '/hi') {
+    return html(homePage({ origin, prices: priceTable(providers), size: DEFAULT_SIZE, lang: 'hi' }), 200, { 'cache-control': 'public, max-age=300', 'content-language': 'hi' });
+  }
   if (request.method === 'GET' && (path === '/' || path === '/nl')) {
     const lang = path === '/nl' ? 'nl' : pickLang(request);
     const asked = LANGS.includes(url.searchParams.get('lang')) ? url.searchParams.get('lang') : null;
