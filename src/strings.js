@@ -1,6 +1,8 @@
 // The words on the home page and in the page chrome, English and Dutch. Keep the two objects in step: a test checks
 // that every key exists in both. Brand and API names (fleet, Console, MCP, SKILL.md, pod_create, POST /v1/pods) stay as they are.
 
+import { HI } from './i18n-hi.js';
+
 export const STR = {
   en: {
     skip: 'Skip to content',
@@ -181,3 +183,6 @@ export const STR = {
     exampleFoot: 'pod klaar · 1 aanbieder overgeslagen',
   },
 };
+
+// Hindi (only at /hi/): every English string, with the Hindi one wherever src/i18n-hi.js has it. Unknown strings stay English.
+STR.hi = { ...STR.en, ...HI };

@@ -29,6 +29,10 @@ export const PAGES = {
     title: STR.nl.title,
     description: STR.nl.description,
   },
+  '/hi': {
+    title: STR.hi.title,
+    description: STR.hi.description,
+  },
   '/docs': {
     title: 'fleet API docs: start, run, files and stop agent pods',
     description: 'The fleet HTTP and MCP API: start a pod, run commands with env, cwd and timeout, write and read files, list pods and stop them. Curl, TypeScript and Python examples.',
@@ -47,6 +51,15 @@ export const PAGES = {
   },
 };
 
+// The home page in each language: where its link points, and its key in PAGES. Hindi lives at /hi/ (/hi serves the same page).
+// Hindi is never chosen for a visitor: only /hi/ serves it, there is no redirect and no browser-language guess.
+export const HOME = { en: '/', nl: '/nl', hi: '/hi/' };
+export const PAGE_PATH = { en: '/', nl: '/nl', hi: '/hi' };
+const LOCALE = { '/': 'en_US', '/nl': 'nl_NL', '/hi': 'hi_IN' };
+const pageUrl = (path) => SITE + (path === '/hi' ? '/hi/' : path);
+// The three home pages are translations of one another, so each lists all of them plus x-default (the English page).
+const HOME_ALTERNATES = [['en', '/'], ['nl', '/nl'], ['hi', '/hi/']];
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const ICON_TAGS = `<link rel="icon" href="/favicon.ico" sizes="32x32 48x48">
@@ -57,13 +70,12 @@ export const ICON_TAGS = `<link rel="icon" href="/favicon.ico" sizes="32x32 48x4
 export function headTags({ path, title, description }) {
   const page = PAGES[path];
   if (!page) return ICON_TAGS;
-  const url = SITE + (path === '/' ? '/' : path);
+  const url = pageUrl(path);
   const t = esc(title || page.title);
   const d = esc(description || page.description);
   return `${ICON_TAGS}
-<link rel="canonical" href="${url}">${path === '/' || path === '/nl' ? `
-<link rel="alternate" hreflang="en" href="${SITE}/">
-<link rel="alternate" hreflang="nl" href="${SITE}/nl">
+<link rel="canonical" href="${url}">${path in LOCALE ? `
+${HOME_ALTERNATES.map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${p}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${SITE}/">` : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="fleet">
@@ -73,7 +85,7 @@ export function headTags({ path, title, description }) {
 <meta property="og:image" content="${SITE}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="${path === '/nl' ? 'nl_NL' : 'en_US'}">
+<meta property="og:locale" content="${LOCALE[path] || 'en_US'}">
 <meta property="og:image:alt" content="fleet: one key, every agent pod">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${t}">
@@ -88,7 +100,7 @@ export const jsonLd = (lang = 'en') =>
     '@type': 'SoftwareApplication',
     name: 'fleet',
     url: SITE + '/',
-    description: PAGES[lang === 'nl' ? '/nl' : '/'].description,
+    description: PAGES[PAGE_PATH[lang] || '/'].description,
     inLanguage: lang,
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Web',
@@ -101,14 +113,14 @@ export const jsonLd = (lang = 'en') =>
   }).replace(/</g, '\\u003c')}</script>`;
 
 export const sitemapXml = () =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(PAGES)
-    .map((p) => `<url><loc>${SITE}${p}</loc></url>`)
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${Object.keys(PAGES)
+    .map((p) => `<url><loc>${pageUrl(p)}</loc>${p in LOCALE ? HOME_ALTERNATES.concat([['x-default', '/']]).map(([l, h]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${h}"/>`).join('') : ''}</url>`)
     .join('\n')}\n</urlset>\n`;
 
 export const robotsTxt = () =>
   [
     'User-agent: *',
-    ...Object.keys(PAGES).map((p) => (p === '/' ? 'Allow: /$' : `Allow: ${p}`)),
+    ...Object.keys(PAGES).flatMap((p) => (p === '/' ? ['Allow: /$'] : p === '/hi' ? ['Allow: /hi/$', 'Allow: /hi$'] : [`Allow: ${p}`])),
     'Allow: /SKILL.md',
     'Allow: /llms.txt',
     'Allow: /sitemap.xml',
