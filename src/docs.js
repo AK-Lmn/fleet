@@ -246,8 +246,8 @@ ${sections}
 </article>
 </div>
 <script>
-document.querySelectorAll('[data-tabs]').forEach(t=>{const panes=t.querySelectorAll('[data-pane]');t.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{t.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));panes.forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)}));const c=t.querySelector('[data-copy-tab]');if(c)c.addEventListener('click',()=>{const p=[...panes].find(p=>!p.hidden);navigator.clipboard.writeText(p.textContent).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)})})});
-document.querySelectorAll('[data-copy-url]').forEach(b=>b.addEventListener('click',async()=>{const t=await fetch(b.dataset.copyUrl).then(r=>r.text());await navigator.clipboard.writeText(t);b.textContent='Copied';setTimeout(()=>b.textContent='Copy page',1500)}));
+document.querySelectorAll('[data-tabs]').forEach(t=>{const panes=t.querySelectorAll('[data-pane]');t.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{t.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));panes.forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)}));const c=t.querySelector('[data-copy-tab]');if(c)c.addEventListener('click',()=>{const p=[...panes].find(p=>!p.hidden);navigator.clipboard.writeText(p.textContent).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)},()=>{c.textContent='Copy failed';setTimeout(()=>c.textContent='Copy',1500)})})});
+document.querySelectorAll('[data-copy-url]').forEach(b=>b.addEventListener('click',async()=>{try{const t=await fetch(b.dataset.copyUrl).then(r=>r.text());await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy page',1500)}));
 </script>`;
   return shellFn('fleet docs: API, MCP and SKILL.md', body);
 }

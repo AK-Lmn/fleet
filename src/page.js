@@ -56,6 +56,7 @@ a{color:inherit}
 .sponsor{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.sponsor p{margin:0;max-width:760px}.sponsor .b{white-space:nowrap}
 .logo{display:inline-flex;align-items:center;gap:9px;font:800 26px/1 var(--serif);letter-spacing:-.03em;text-decoration:none}
 .logo .mark{width:26px;height:26px;font-size:12px}
+[hidden]{display:none!important}
 .b{display:inline-block;border:1px solid var(--ink);padding:11px 18px;text-decoration:none;background:transparent;color:var(--ink);font:12px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
 .b:hover{background:var(--ink);color:var(--paper)}
 .b.inv{background:var(--green);border-color:var(--green);color:#fff}
@@ -145,7 +146,7 @@ const FLEET_MARK_INNER = "<rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#0b0
 export const FLEET_MARK = `<svg class="mark" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${FLEET_MARK_INNER}</svg>`;
 export const FLISK_BAR = '<script src="https://flisk.si/assets/bar.js" data-product="Fleet" data-icon="fleet" data-accent="#16a34a" data-free-key data-key-url="/console?section=keys" data-text="One key and one balance for agent sandboxes." defer></script>';
 
-const COPY_JS = `<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1500)})))</script>`;
+const COPY_JS = `<script>document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1500)}).catch(()=>{b.textContent='Copy failed';setTimeout(()=>{b.textContent='Copy'},1500)})))</script>`;
 
 
 // The standard second-level header shared by the Flisk product sites (fleet, host): brand name (wordmark only, the org bar above carries the icon) on the left,
@@ -213,7 +214,7 @@ ${topbar({ name: 'Fleet', current: meta?.path, nav: fleetNav(lang), sw: fleetSwi
 <div class="legal"><span><a href="https://github.com/flisk-sh/fleet/blob/main/LICENSE">${s.legalLicence}</a><a href="https://github.com/sponsors/flisk-sh">${s.legalSponsor}</a><a href="https://github.com/flisk-sh/fleet#what-fleet-stores">${s.footStores}</a></span><span>fleet.flisk.si</span></div>
 </div>
 </footer>
-${COPY_JS.replace("'Copy'", `'${s.copy}'`).replace("'Copied'", `'${s.copied}'`)}
+${COPY_JS.replace("'Copy failed'", `'${s.copyFailed || 'Copy failed'}'`).replaceAll("'Copy'", `'${s.copy}'`).replace("'Copied'", `'${s.copied}'`)}
 </body></html>`;
 };
 
