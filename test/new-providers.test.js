@@ -34,7 +34,7 @@ describe('every provider has what the cabinet and routing need', () => {
     test(name, () => {
       for (const k of ['label', 'keyHeader', 'priceSource', 'create', 'run', 'stop', 'price', 'facts']) expect(p[k]).toBeDefined();
       expect(p.keyHeader).toMatch(/^X-[A-Za-z0-9]+-Key$/);
-      expect(Boolean(p.working) !== Boolean(p.help)).toBe(true); // working, or coming soon with a help link
+      expect(Boolean(p.working && p.help)).toBe(false); // working, or untested (a help link is optional: pages fall back to the shared "new provider" issue)
       expect(p.facts.blurb.length).toBeGreaterThan(10);
     });
   }

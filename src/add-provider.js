@@ -1,15 +1,15 @@
 // How to add a provider to fleet: the steps (README "Add a provider" and the `provider_add` MCP tool read the same list) and a
 // starter adapter generated from a name and a domain. Nothing here stores or sends a key.
 export const ADD_PROVIDER_STEPS = [
-  'Pick the shape. A provider that speaks the E2B API (an E2B_DOMAIN setting, sandboxes at <port>-<id>.<domain>) needs no new protocol: wrap the E2B adapter with e2bLike(domain, {...}), as src/providers/anona.js and getrollouts.js do. Any other provider gets its own adapter.',
-  'Add src/providers/<id>.js. The id is lowercase letters and digits. Export default an object with label, keyHeader (X-<Name>-Key), priceSource (the provider\'s own price page), price(size) (USD per hour for { cpu, ram }, or null when the size is not offered), facts, and the calls create(key, size, { fetchImpl }), run(key, id, command, opts), stop(key, id). Take fetchImpl as an argument and send every request through call() from ./http.js, so tests need no network and every request carries fleet\'s User-Agent.',
+  'A provider is ONE file: src/providers/<id>.js. Nothing else is edited: no list to add it to, no test to write, no status table. scripts/gen-providers.mjs finds the file when you run bun test, bun install or a deploy.',
+  'Pick the shape. A provider that speaks the E2B API (an E2B_DOMAIN setting, sandboxes at <port>-<id>.<domain>) needs no new protocol: export default e2bLike(domain, {...}), as src/providers/anona.js and getrollouts.js do. Any other provider writes its own calls.',
+  'Export default an object with label, keyHeader (X-<Name>-Key), priceSource (the provider\'s own price page), price(size) (USD per hour for { cpu, ram }, or null when the size is not offered), facts, and the calls create(key, size, { fetchImpl }), run(key, id, command, opts), stop(key, id). Take fetchImpl as an argument and send every request through call() from ./http.js, so tests need no network and every request carries fleet\'s User-Agent.',
   'Optional calls: writeFile and readFile (else fleet falls back to run), and publicUrl(key, id, port) when the provider can share a port. Put whatever run() needs later into the pod id (fleet stores nothing; see pack/unpack in e2b.js), and never put a fleet key or your own secret in it.',
   'Fill in facts: blurb, regions (required: where its pods run, as a list of US, EU, Asia or a country code such as CH, from the provider\'s own page; ask the provider if the page does not say), billing, credit, card (true, false or null when unknown), minimum, maxCpu, maxRam, session (seconds, or null), concurrent, startsPerDay, badges and source. Quote only what the provider\'s own page says, and put the date you read it in a comment. If the key has more than one part (workspace + key), set facts.fields; see src/providers/fields.js.',
-  'Register it in src/providers/index.js: import it and add it to PROVIDERS. The home page, /v1/prices, /pricing, /podlytics, the cabinet and the docs read that object, so nothing else lists it.',
-  'Add tests with fake replies in test/new-providers.test.js: the URLs create and run call, the key header, and price() including a size it refuses. If the adapter has publicUrl, add its id to the list in test/public-url.test.js.',
-  'Run bun test. An adapter without a real run stays "Untested" on every page, which is the honest state. Do not set working yet.',
+  'Run bun test. test/provider-contract.test.js checks every provider file: the five calls, the key header, the price, the facts, regions, and that the pages list it. For an E2B-compatible provider it also runs create and run against fake replies and fails if you left the E2B name, prices or facts in place. A provider with its own API may add src/providers/<id>.test.js next to its file with fake replies; bun test finds it.',
+  'The provider now shows as Untested on the home page, /v1/prices, /pricing, /podlytics and in the cabinet. That is the honest state; do not set working yet.',
   'Run it for real: start a local fleet with bun scripts/dev.mjs and run FLEET_KEY=fleet_... PROVIDER=<id> PROVIDER_KEY=... bun scripts/real-check.mjs http://localhost:8799. It starts a pod, runs with env, cwd and timeout, writes and reads a file, times out a command, stops it and stops it again.',
-  'When every step passes, set working: \'YYYY-MM-DD\' in the adapter and add the id with the same date to WORKING in test/api.test.js (the "provider status" test). Paste the real-check table into the pull request and say whether you run the provider.',
+  'When every step passes, set working: \'YYYY-MM-DD\' in the same file. That is the only place the status lives. Paste the real-check table into the pull request and say whether you run the provider.',
   'Optional: a logo in src/logo-images.js (a data URL of the provider\'s real mark; without one a letter tile shows), and a row in src/reference.js for the /podlytics comparison table.',
   'Open a pull request. After the merge, deploy by hand with bunx wrangler@4 deploy from the fleet checkout. /podlytics is cached for up to 6 hours at the edge, so it can lag behind the deploy.',
 ];
@@ -19,7 +19,7 @@ const DOMAIN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+
 const REGION = /^(US|EU|Asia|[A-Z]{2})$/;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
-// A starter file for a new provider. kind "e2b" wraps the E2B adapter; kind "custom" is a skeleton with the calls to fill in.
+// The whole provider: this one file is all a new provider needs. A starter file for it. kind "e2b" wraps the E2B adapter; kind "custom" is a skeleton with the calls to fill in.
 export function scaffold({ id, domain, label, kind = 'e2b', regions } = {}) {
   if (!ID.test(id || '')) return { error: 'id must be lowercase letters and digits, 2 to 24 characters, starting with a letter' };
   if (kind !== 'e2b' && kind !== 'custom') return { error: 'kind must be "e2b" or "custom"' };

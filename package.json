@@ -6,6 +6,7 @@
   "scripts": {
     "test": "bun test",
     "grasp": "bun scripts/grasp.mjs",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "gen": "bun scripts/gen-providers.mjs",
+    "prepare": "git config core.hooksPath .githooks || true; bun scripts/gen-providers.mjs || true"
   }
 }

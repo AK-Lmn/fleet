@@ -39,12 +39,6 @@ describe('add a provider', () => {
     for (const regions of [undefined, [], ['mars'], 'US']) expect(scaffold({ id: 'acme', domain: 'acme.dev', regions }).error).toContain('regions');
     expect(scaffold({ id: 'acme', domain: 'acme.dev', regions: ['CH', 'Asia'] }).source).toContain('regions: ["CH","Asia"]');
   });
-  test('every provider names where it runs, except the ones that have not yet (that list only shrinks)', async () => {
-    const { PROVIDERS } = await import('../src/providers/index.js');
-    const UNSET = ['anona', 'sprites', 'morph', 'paperpod', 'fleetpod'];
-    const empty = Object.entries(PROVIDERS).filter(([, p]) => !p.demo && !(p.facts?.regions || []).length).map(([k]) => k).sort();
-    expect(empty).toEqual([...UNSET].sort());
-  });
   test('without an id the tool returns only the steps', () => {
     const g = addProviderGuide({});
     expect(g.steps).toEqual(ADD_PROVIDER_STEPS);

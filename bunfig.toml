@@ -1,0 +1,3 @@
+[test]
+# Writes src/providers/registry.generated.js (the list of provider files) before the tests import it.
+preload = ["./scripts/gen-providers.mjs"]
