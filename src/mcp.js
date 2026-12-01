@@ -1,4 +1,5 @@
 // MCP over HTTP (JSON-RPC, one request per POST). The tools call the same code as the HTTP API.
+import { addProviderGuide } from './add-provider.js';
 import { createPod, readFile, runPod, stopPod, writeFile } from './route.js';
 
 export const SERVER_INFO = { name: 'fleet', version: '0.2.0' };
@@ -67,6 +68,21 @@ export const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
+  {
+    name: 'provider_add',
+    description:
+      'How to add a pod provider to fleet: the full steps, and (with id) a starter adapter file for it. Needs no provider key and changes nothing; the steps end in a pull request to flisk-sh/fleet.',
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'New provider id: lowercase letters and digits, e.g. getrollouts. Leave out to get only the steps.' },
+        kind: { type: 'string', enum: ['e2b', 'custom'], description: 'e2b: the provider speaks the E2B API (default). custom: own API, skeleton adapter.' },
+        domain: { type: 'string', description: 'For kind e2b: the E2B_DOMAIN, e.g. getrollouts.dev' },
+        label: { type: 'string', description: 'Display name, default the id capitalised' },
+      },
+    },
+  },
 ];
 
 // A read-only fleet key may call only the tools marked readOnlyHint.
@@ -102,6 +118,7 @@ export async function handleMcp(message, providers, keys, ctx) {
       const pods = ctx?.listPods ? await ctx.listPods() : [];
       out = { status: 200, result: { pods: args.status ? pods.filter((p) => p.status === args.status) : pods } };
     }
+    else if (params?.name === 'provider_add') out = addProviderGuide(args).error ? { status: 400, error: addProviderGuide(args).error } : { status: 200, result: addProviderGuide(args) };
     else return fail(id, -32602, `unknown tool ${params?.name}`);
     const ok = out.status < 400;
     const payload = ok ? out.pod || out.result : { error: out.error, failed: out.failed };

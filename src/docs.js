@@ -159,7 +159,7 @@ One API for every agent pod. Fleet starts each pod on the cheapest provider you 
 
 1. Ask the user for a fleet key (they make one at ${origin}/console?section=keys). Keep it in FLEET_KEY.
 2. Ask the user to connect at least one provider (${WORKING} work today; the others are marked untested or blocked) on ${origin}/console?section=providers. Then only the fleet key is needed. Without a connection, send the provider key in its header. To try first without any, send \`X-Demo-Key: demo\`.
-3. Or add fleet as an MCP server: url ${origin}/mcp, the same headers. Tools: pod_create, pod_run, pod_write_file, pod_read_file, pod_list, pod_stop.
+3. Or add fleet as an MCP server: url ${origin}/mcp, the same headers. Tools: pod_create, pod_run, pod_write_file, pod_read_file, pod_list, pod_stop, and provider_add (how to add your provider).
 
 ## Headers
 
@@ -231,7 +231,7 @@ ${nav}
 </section>
 <section class="ep" id="headers"><h2>Keys and headers</h2><p>Connect each provider once on the cabinet's Providers page and fleet keeps the key encrypted, so calls need only the fleet key. Or send a provider key with each call in its header; header keys are never stored. A header key wins over a connected one.</p><div class="scroll"><table><tr><th>Header</th><th>What goes in it</th></tr>${HEADERS.map(([h, t, id, label]) => `<tr><td class="n"><span class="ptag">${id ? logoSvg(id, label, 18) : ''}${esc(h)}</span></td><td>${esc(t)}</td></tr>`).join('')}</table></div></section>
 ${sections}
-<section class="ep" id="mcp"><h2>MCP</h2><p>The same calls as tools for Claude Code, Cursor or any MCP client: pod_create, pod_run, pod_write_file, pod_read_file, pod_list, pod_stop.</p>
+<section class="ep" id="mcp"><h2>MCP</h2><p>The same calls as tools for Claude Code, Cursor or any MCP client: pod_create, pod_run, pod_write_file, pod_read_file, pod_list, pod_stop, and provider_add (how to add your provider).</p>
 <div class="tabs" data-tabs><div class="tabbar"><button type="button" class="on" data-tab="cc">Claude Code</button><button type="button" data-tab="cu">Cursor</button><button type="button" class="cp" data-copy-tab>Copy</button></div>
 <pre data-pane="cc">claude mcp add --transport http fleet ${esc(origin)}/mcp \\
   --header "Authorization: Bearer $FLEET_KEY" \\

@@ -453,7 +453,7 @@ describe('MCP', () => {
   test('lists the tools and creates a pod', async () => {
     const { req } = await setup();
     const list = await (await req('POST', '/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' })).json();
-    expect(list.result.tools.map((t) => t.name)).toEqual(['pod_create', 'pod_run', 'pod_write_file', 'pod_read_file', 'pod_list', 'pod_stop']);
+    expect(list.result.tools.map((t) => t.name)).toEqual(['pod_create', 'pod_run', 'pod_write_file', 'pod_read_file', 'pod_list', 'pod_stop', 'provider_add']);
     const call = await (await req('POST', '/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'pod_create', arguments: {} } })).json();
     expect(call.result.isError).toBe(false);
     expect(JSON.parse(call.result.content[0].text).provider).toBe('mid');
@@ -476,7 +476,7 @@ describe('MCP', () => {
     const ro = (await createKey(env, 'octo', 'monitor', 'read')).key;
     const as = { authorization: `Bearer ${ro}` };
     const list = await (await req('POST', '/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, as)).json();
-    expect(list.result.tools.map((t) => t.name)).toEqual(['pod_read_file', 'pod_list']);
+    expect(list.result.tools.map((t) => t.name)).toEqual(['pod_read_file', 'pod_list', 'provider_add']);
     for (const name of ['pod_run', 'pod_create', 'pod_write_file', 'pod_stop']) {
       const r = await (await req('POST', '/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: { id: 'pod_mid_x', command: 'ls', path: '/a', content: 'x' } } }, as)).json();
       expect(r.error.message).toContain('read-only');

@@ -67,9 +67,9 @@ curl -X POST https://fleet.flisk.si/v1/pods \
 
 ## MCP
 
-`POST /mcp` is an MCP server with six tools: `pod_create`, `pod_run`, `pod_write_file`, `pod_read_file`, `pod_list`, `pod_stop`.
+`POST /mcp` is an MCP server with seven tools: `pod_create`, `pod_run`, `pod_write_file`, `pod_read_file`, `pod_list`, `pod_stop`, and `provider_add` (how to add your provider, with a starter adapter; see [Add a provider](#add-a-provider)).
 
-The tools carry MCP annotations: `pod_list` and `pod_read_file` are `readOnlyHint`, `pod_stop` is `destructiveHint`, `pod_create` and `pod_run` are `openWorldHint`. A fleet key made as **Read-only** in the cabinet sees only `pod_list` and `pod_read_file`, gets an error from the other tools, and gets 403 on the HTTP routes that change anything. A database made before this needs `ALTER TABLE fleet_keys ADD COLUMN scope TEXT NOT NULL DEFAULT 'full';` once (`wrangler d1 execute flisk-inference --remote`) before read-only keys can be made.
+The tools carry MCP annotations: `pod_list`, `pod_read_file` and `provider_add` are `readOnlyHint`, `pod_stop` is `destructiveHint`, `pod_create` and `pod_run` are `openWorldHint`. A fleet key made as **Read-only** in the cabinet sees only `pod_list`, `pod_read_file` and `provider_add`, gets an error from the other tools, and gets 403 on the HTTP routes that change anything. A database made before this needs `ALTER TABLE fleet_keys ADD COLUMN scope TEXT NOT NULL DEFAULT 'full';` once (`wrangler d1 execute flisk-inference --remote`) before read-only keys can be made.
 
 ```json
 { "mcpServers": { "fleet": {
@@ -127,7 +127,19 @@ The dev server listens on http://localhost:8799 with an in-memory store. "Consol
 
 ## Add a provider
 
-Add one file in `src/providers/` that exports `label`, `keyHeader`, `priceSource`, `price(size)`, `create`, `run` and `stop`, register it in `src/providers/index.js`, and add tests with fake replies in `test/providers.test.js`.
+Full steps, from nothing to a merged pull request. The same list comes from the `provider_add` MCP tool, which can also write the starter adapter for you (send it `id`, and `domain` for an E2B-compatible provider).
+
+1. Pick the shape. A provider that speaks the E2B API (an E2B_DOMAIN setting, sandboxes at <port>-<id>.<domain>) needs no new protocol: wrap the E2B adapter with e2bLike(domain, {...}), as src/providers/anona.js and getrollouts.js do. Any other provider gets its own adapter.
+2. Add src/providers/<id>.js. The id is lowercase letters and digits. Export default an object with label, keyHeader (X-<Name>-Key), priceSource (the provider's own price page), price(size) (USD per hour for { cpu, ram }, or null when the size is not offered), facts, and the calls create(key, size, { fetchImpl }), run(key, id, command, opts), stop(key, id). Take fetchImpl as an argument and send every request through call() from ./http.js, so tests need no network and every request carries fleet's User-Agent.
+3. Optional calls: writeFile and readFile (else fleet falls back to run), and publicUrl(key, id, port) when the provider can share a port. Put whatever run() needs later into the pod id (fleet stores nothing; see pack/unpack in e2b.js), and never put a fleet key or your own secret in it.
+4. Fill in facts: blurb, regions, billing, credit, card (true, false or null when unknown), minimum, maxCpu, maxRam, session (seconds, or null), concurrent, startsPerDay, badges and source. Quote only what the provider's own page says, and put the date you read it in a comment. If the key has more than one part (workspace + key), set facts.fields; see src/providers/fields.js.
+5. Register it in src/providers/index.js: import it and add it to PROVIDERS. The home page, /v1/prices, /pricing, /podlytics, the cabinet and the docs read that object, so nothing else lists it.
+6. Add tests with fake replies in test/new-providers.test.js: the URLs create and run call, the key header, and price() including a size it refuses. If the adapter has publicUrl, add its id to the list in test/public-url.test.js.
+7. Run bun test. An adapter without a real run stays "Untested" on every page, which is the honest state. Do not set working yet.
+8. Run it for real: start a local fleet with bun scripts/dev.mjs and run FLEET_KEY=fleet_... PROVIDER=<id> PROVIDER_KEY=... bun scripts/real-check.mjs http://localhost:8799. It starts a pod, runs with env, cwd and timeout, writes and reads a file, times out a command, stops it and stops it again.
+9. When every step passes, set working: 'YYYY-MM-DD' in the adapter and add the id with the same date to WORKING in test/api.test.js (the "provider status" test). Paste the real-check table into the pull request and say whether you run the provider.
+10. Optional: a logo in src/logo-images.js (a data URL of the provider's real mark; without one a letter tile shows), and a row in src/reference.js for the /podlytics comparison table.
+11. Open a pull request. After the merge, deploy by hand with bunx wrangler@4 deploy from the fleet checkout. /podlytics is cached for up to 6 hours at the edge, so it can lag behind the deploy.
 
 ## License
 

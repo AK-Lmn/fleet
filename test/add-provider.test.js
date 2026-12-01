@@ -1,0 +1,49 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { ADD_PROVIDER_STEPS, addProviderGuide, scaffold } from '../src/add-provider.js';
+import { handleMcp } from '../src/mcp.js';
+
+const call = (args, ctx) => handleMcp({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'provider_add', arguments: args } }, {}, {}, ctx);
+
+describe('add a provider', () => {
+  test('the README lists every step, in order', () => {
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    let at = -1;
+    for (const [i, s] of ADD_PROVIDER_STEPS.entries()) {
+      const next = readme.indexOf(`${i + 1}. ${s}`);
+      expect(next).toBeGreaterThan(at);
+      at = next;
+    }
+  });
+  test('an E2B-compatible scaffold wraps the E2B adapter and is valid JavaScript', () => {
+    const s = scaffold({ id: 'acme', domain: 'acme.dev', label: 'Acme' });
+    expect(s.file).toBe('src/providers/acme.js');
+    expect(s.source).toContain("e2bLike('acme.dev'");
+    expect(s.source).toContain("keyHeader: 'X-Acme-Key'");
+    expect(s.source).toContain('working: undefined');
+    new Bun.Transpiler({ loader: 'js' }).transformSync(s.source);
+  });
+  test('a custom scaffold is valid JavaScript and never claims to be working', () => {
+    const s = scaffold({ id: 'acme', kind: 'custom' });
+    expect(s.source).toContain('working: undefined');
+    new Bun.Transpiler({ loader: 'js' }).transformSync(s.source);
+  });
+  test('bad ids, domains and kinds are refused', () => {
+    expect(scaffold({ id: 'Bad Id', domain: 'a.dev' }).error).toContain('id');
+    expect(scaffold({ id: 'acme', domain: 'https://acme.dev/x' }).error).toContain('domain');
+    expect(scaffold({ id: 'acme', kind: 'x' }).error).toContain('kind');
+    expect(scaffold({ id: 'acme', domain: "a.dev'; process.exit(); '", label: "x'" }).error).toContain('domain');
+  });
+  test('without an id the tool returns only the steps', () => {
+    const g = addProviderGuide({});
+    expect(g.steps).toEqual(ADD_PROVIDER_STEPS);
+    expect(g.scaffold).toBeUndefined();
+  });
+  test('the MCP tool answers a read-only key and reports a bad id as an error', async () => {
+    const ok = await call({ id: 'acme', domain: 'acme.dev' }, { scope: 'read' });
+    expect(ok.result.isError).toBe(false);
+    expect(JSON.parse(ok.result.content[0].text).scaffold.file).toBe('src/providers/acme.js');
+    const bad = await call({ id: 'A' });
+    expect(bad.result.isError).toBe(true);
+  });
+});
