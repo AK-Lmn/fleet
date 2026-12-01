@@ -198,7 +198,7 @@ ${step(
 )}
 <script>
 (()=>{const a=document.getElementById('agent');a.addEventListener('change',()=>document.querySelectorAll('[data-agent]').forEach(d=>d.hidden=d.dataset.agent!==a.value));
-document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.querySelector('.m')||b;const was=t.textContent;t.textContent='Copied';setTimeout(()=>t.textContent=was,1500)})))})();
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.querySelector('.m')||b;const was=t.textContent;t.textContent='Copied';setTimeout(()=>t.textContent=was,1500)}).catch(()=>{const t=b.querySelector('.m')||b;const was=t.textContent;t.textContent='Copy failed';setTimeout(()=>t.textContent=was,1500)})))})();
 </script>`;
 }
 
@@ -255,7 +255,7 @@ function podsSection(pods, history = null) {
 
 function keysSection({ keys, newKey, error }) {
   const made = newKey
-    ? `<div class="box inv"><p style="margin:0 0 8px">New key. Copy it now: fleet keeps only a hash, so it can't be shown again.</p><code id="k">${esc(newKey)}</code><div class="row" style="margin-top:12px"><button class="b" onclick="navigator.clipboard.writeText(document.getElementById('k').textContent).then(()=>{this.textContent='Copied'})">Copy key</button></div></div>`
+    ? `<div class="box inv"><p style="margin:0 0 8px">New key. Copy it now: fleet keeps only a hash, so it can't be shown again.</p><code id="k">${esc(newKey)}</code><div class="row" style="margin-top:12px"><button class="b" onclick="navigator.clipboard.writeText(document.getElementById('k').textContent).then(()=>{this.textContent='Copied'},()=>{this.textContent='Copy failed'})">Copy key</button></div></div>`
     : '';
   const rows = keys
     .map(
@@ -396,7 +396,7 @@ finally{$('wait').style.display='none';label();$('go').disabled=false}});})();
 
 function docsSection(origin) {
   return `<div class="card"><div class="chead"><b>The full docs are public</b></div><div class="cbody"><p>Every call with curl, TypeScript and Python, the MCP set-up, errors and limits.</p><div class="row" style="margin-top:12px"><a class="b inv" href="/docs">Open the docs</a><a class="b" href="/SKILL.md">SKILL.md for agents</a></div></div></div>
-<div class="card"><div class="chead"><b>Give your agent one line</b></div><div class="cbody"><div class="codebox"><pre>set up ${esc(origin)}/SKILL.md</pre><button type="button" class="b" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(()=>{this.textContent='Copied'})">Copy</button></div></div></div>`;
+<div class="card"><div class="chead"><b>Give your agent one line</b></div><div class="cbody"><div class="codebox"><pre>set up ${esc(origin)}/SKILL.md</pre><button type="button" class="b" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(()=>{this.textContent='Copied'},()=>{this.textContent='Copy failed'})">Copy</button></div></div></div>`;
 }
 
 // Usage, after Monid's: every start, run and stop, newest first.
