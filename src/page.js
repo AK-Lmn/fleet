@@ -214,7 +214,7 @@ ${topbar({ name: 'Fleet', current: meta?.path, nav: fleetNav(lang), sw: fleetSwi
 <div class="legal"><span><a href="https://github.com/flisk-sh/fleet/blob/main/LICENSE">${s.legalLicence}</a><a href="https://github.com/sponsors/flisk-sh">${s.legalSponsor}</a><a href="https://github.com/flisk-sh/fleet#what-fleet-stores">${s.footStores}</a></span><span>fleet.flisk.si</span></div>
 </div>
 </footer>
-${COPY_JS.replace("'Copy failed'", `'${s.copyFailed || 'Copy failed'}'`).replaceAll("'Copy'", `'${s.copy}'`).replace("'Copied'", `'${s.copied}'`)}
+${COPY_JS.replaceAll("'Copy'", `'${s.copy}'`).replace("'Copied'", `'${s.copied}'`)}
 </body></html>`;
 };
 

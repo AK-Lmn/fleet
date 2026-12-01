@@ -6,7 +6,6 @@
 export const HI = {
   skip: 'सामग्री पर जाएँ',
   copied: 'कॉपी हो गया',
-  copyFailed: 'कॉपी नहीं हुआ',
   navDemo: 'डेमो',
   navPricing: 'कीमतें',
   navDocs: 'दस्तावेज़',

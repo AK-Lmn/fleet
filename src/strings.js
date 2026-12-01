@@ -7,7 +7,6 @@ export const STR = {
   en: {
     skip: 'Skip to content',
     copied: 'Copied',
-    copyFailed: 'Copy failed',
     navDemo: 'Demo',
     navPricing: 'Pricing',
     navDocs: 'Docs',
@@ -97,7 +96,6 @@ export const STR = {
   nl: {
     skip: 'Ga naar de inhoud',
     copied: 'Gekopieerd',
-    copyFailed: 'Kopiëren mislukt',
     navDemo: 'Demo',
     navPricing: 'Prijzen',
     navDocs: 'Docs',
