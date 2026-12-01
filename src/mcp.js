@@ -79,6 +79,7 @@ export const TOOLS = [
         id: { type: 'string', description: 'New provider id: lowercase letters and digits, e.g. getrollouts. Leave out to get only the steps.' },
         kind: { type: 'string', enum: ['e2b', 'custom'], description: 'e2b: the provider speaks the E2B API (default). custom: own API, skeleton adapter.' },
         domain: { type: 'string', description: 'For kind e2b: the E2B_DOMAIN, e.g. getrollouts.dev' },
+        regions: { type: 'array', items: { type: 'string' }, description: 'Required with id: where the pods run, e.g. ["US", "EU"] or ["CH"]' },
         label: { type: 'string', description: 'Display name, default the id capitalised' },
       },
     },
