@@ -58,9 +58,10 @@ export function readFrames(bytes) {
 export function e2bLike(domainName, meta) {
   const API = `https://api.${domainName}`;
   return {
+  e2bDomain: domainName,
   label: 'E2B',
   keyHeader: 'X-E2B-Key',
-  working: '2026-11-13', // real account run: start, run with env/cwd/timeout, files, timeout (exit 124), stop, stop again
+  working: undefined, // a provider built on this is untested until its own file sets a date after scripts/real-check.mjs passed
   priceSource: 'https://e2b.dev/pricing',
   note: 'Memory is set by the E2B template, not by fleet. Up to 8 vCPU on the free tier.',
   price: (size) => (size.cpu > 8 ? null : Math.round((size.cpu * CPU_HOUR + size.ram * GIB_HOUR) * 1000) / 1000),
@@ -142,4 +143,6 @@ export function e2bLike(domainName, meta) {
   };
 }
 
-export default e2bLike('e2b.app', {});
+export default e2bLike('e2b.app', {
+  working: '2026-11-13', // real account run: start, run with env/cwd/timeout, files, timeout (exit 124), stop, stop again
+});

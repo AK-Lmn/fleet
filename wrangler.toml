@@ -16,7 +16,7 @@ database_id = "f72dd429-fe8d-459c-ae1e-8ab1793ed315"
 # Static files are free and do not count as Worker requests. The files are not in git, so every deploy fetches them first
 # (checked against pinned hashes). A deploy from a fresh checkout once went live without them and the pod 404ed.
 [build]
-command = "sh scripts/fetch-browserpod.sh"
+command = "sh scripts/fetch-browserpod.sh && bun scripts/gen-providers.mjs"
 
 [assets]
 directory = "./web"

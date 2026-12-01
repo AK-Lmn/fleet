@@ -7,3 +7,6 @@ dist-worker/
 # Browser pod: fetched from flisk-sh/linux2wasm by scripts/fetch-browserpod.sh, never committed.
 web/browserpod/
 web/cfworker2browser/
+
+# The list of provider files, written by scripts/gen-providers.mjs.
+src/providers/registry.generated.js
