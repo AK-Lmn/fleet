@@ -52,6 +52,19 @@ a{color:inherit}
 .top nav a:hover::after,.top nav a[aria-current]::after{transform:scaleX(1)}
 .top .cta{display:flex;align-items:center;gap:9px;padding:0 24px;background:var(--green);background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(0,0,0,.07) 7px 10px);color:#04130a;font-weight:600;text-decoration:none;border-left:1px solid var(--ink)}
 .top .cta i{font-style:normal;display:inline-block;transition:transform .18s}.top .cta:hover i{transform:translateX(4px)}.top .cta:hover{background-color:var(--glow)}
+.top .lang{position:relative;display:flex;align-items:center;flex-shrink:0;padding:0 14px;white-space:nowrap}
+.top .lang summary{list-style:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;line-height:1;user-select:none}
+.top .lang summary::-webkit-details-marker{display:none}
+.top .lang summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.top .lang[open] summary{background:var(--ink);color:var(--paper)}
+.top .lang svg{flex-shrink:0}
+.top .lang-menu{position:absolute;top:calc(100% + 4px);right:14px;z-index:50;min-width:200px;display:grid;gap:2px;padding:6px;background:var(--card);border:1px solid var(--ink);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.top .lang-menu a{display:flex;justify-content:space-between;gap:24px;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font:14px/1.2 'Inter Tight',sans-serif;text-transform:none;letter-spacing:0;white-space:nowrap}
+.top .lang-menu a:hover,.top .lang-menu a:focus-visible{background:var(--paper)}
+.top .lang-menu a[aria-current]{font-weight:600}
+.top .lang-menu .ck{color:var(--green)}
+@media (prefers-color-scheme:dark){.top .lang summary,.top .lang-menu{border-color:rgba(255,255,255,.2)}.top .lang summary{background:rgba(255,255,255,.06)}}
+@media (max-width:1100px){.top .swp a{white-space:nowrap}.top nav{min-width:0;flex:1;overflow-x:auto;scrollbar-width:none;gap:18px}.top nav a{white-space:nowrap}}
 .top nav a.spons{border:1px solid var(--green);color:var(--green);padding:6px 12px;font-weight:600}.top nav a.spons::after{display:none}.top nav a.spons:hover{background:var(--green);color:#fff}
 .sponsor{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.sponsor p{margin:0;max-width:760px}.sponsor .b{white-space:nowrap}
 .logo{display:inline-flex;align-items:center;gap:9px;font:800 26px/1 var(--serif);letter-spacing:-.03em;text-decoration:none}
@@ -137,7 +150,7 @@ p.note{color:var(--dim);margin:14px 0 0;max-width:72ch}
 ${SKIP_CSS}
 @media (prefers-reduced-motion:reduce){.route li,.route .foot{animation:none;opacity:1}}
 @media (max-width:900px){.hero,.sec.two{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.art{border-left:0;border-top:1px solid var(--ink);min-height:300px;height:300px}.steps{grid-template-columns:1fr 1fr}.steps>div:nth-child(3){border-left:0}.steps>div:nth-child(n+3){border-top:1px solid var(--ink)}.feat{grid-template-columns:1fr}.feat>div+div{border-left:0;border-top:1px solid var(--ink)}.foot-grid{grid-template-columns:1fr 1fr}.foot-grid>div:first-child{grid-column:1/-1;padding-left:24px}.foot-grid>div:nth-child(2){border-left:0}.foot-grid>div{border-top:1px solid var(--ink);min-height:0}}
-@media (max-width:600px){.hero .l{padding-top:18px;gap:18px}.hero .logo{display:none}.hero .pillrow{margin-top:0!important}.hero h1{font-size:40px;margin:14px 0 12px}.top .brand{padding:0 12px;font-size:19px}.top{height:auto;flex-wrap:wrap}.top .brand{height:54px}.top nav{display:none}.top .cta{margin-left:auto;height:54px}.top .swp{order:3;width:100%;border-right:0;border-top:1px solid var(--ink);padding:8px 12px}.swp span{display:flex;width:100%}.swp a{flex:1;justify-content:center;padding:7px 4px}.top .cta{padding:0 14px}.hero .l,.sec,.msg{padding-left:16px;padding-right:16px}.top nav{gap:14px;padding:0 12px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.top nav a{white-space:nowrap}.top nav a.spons{display:none}.top .cta{padding:0 14px;flex-shrink:0}.top nav a.hide{display:none}.steps{grid-template-columns:1fr}.steps>div{border-left:0!important;border-top:1px solid var(--ink)}.steps>div:first-child{border-top:0}.route li{grid-template-columns:18px minmax(0,1fr) 64px}.route li .st{grid-column:2/4;text-align:left}.word{padding:14px 12px 6px}.legal{padding:10px 16px}.foot-grid{grid-template-columns:1fr}.foot-grid>div{border-left:0!important}}
+@media (max-width:600px){.hero .l{padding-top:18px;gap:18px}.hero .logo{display:none}.hero .pillrow{margin-top:0!important}.hero h1{font-size:40px;margin:14px 0 12px}.top .brand{padding:0 12px;font-size:19px}.top{height:auto;flex-wrap:wrap}.top .brand{height:54px}.top nav{display:none}.top .cta{margin-left:0;height:54px}.top .lang{margin-left:auto;height:54px;padding:0 8px}.top .swp{order:3;width:100%;border-right:0;border-top:1px solid var(--ink);padding:8px 12px}.swp span{display:flex;width:100%}.swp a{flex:1;justify-content:center;padding:7px 4px}.top .cta{padding:0 14px}.hero .l,.sec,.msg{padding-left:16px;padding-right:16px}.top nav{gap:14px;padding:0 12px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.top nav a{white-space:nowrap}.top nav a.spons{display:none}.top .cta{padding:0 14px;flex-shrink:0}.top nav a.hide{display:none}.steps{grid-template-columns:1fr}.steps>div{border-left:0!important;border-top:1px solid var(--ink)}.steps>div:first-child{border-top:0}.route li{grid-template-columns:18px minmax(0,1fr) 64px}.route li .st{grid-column:2/4;text-align:left}.word{padding:14px 12px 6px}.legal{padding:10px 16px}.foot-grid{grid-template-columns:1fr}.foot-grid>div{border-left:0!important}}
 `;
 
 // The shared Flisk product bar (flisk.si/assets/bar.js), the same one every Flisk site loads. It lists the products
@@ -156,7 +169,28 @@ export const topbar = ({ name, nav, cta, sw = [], current = '', lang = 'en' }) =
   (sw.length ? `<div class="swp"><span aria-label="${esc(STR[lang].switchAria)}">${sw.map(([href, label, on]) => `<a${on ? ' class="on" aria-current="true"' : ''} href="${esc(href)}"><i></i>${esc(label)}</a>`).join('')}</span></div>` : '') +
   `<nav aria-label="${esc(name)}">${nav.map(([href, label, cls = '']) => `<a${cls ? ` class="${cls}"` : ''} href="${esc(href)}"${href === current ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>` +
   `<span data-flisk-login hidden></span>` +
+  langPicker(lang) +
   `<a class="cta" href="${esc(cta[0])}">${esc(cta[1])} <i aria-hidden="true">→</i></a></div>`;
+// The languages this site serves, in order (English first). Only the home page is translated, so every row goes to that
+// language's home page; English uses ?lang=en when the page is in another language, so the visitor's cookie is set and no redirect is made.
+export const LANG_OPTIONS = [
+  ['en', 'English', 'EN'],
+  ['nl', 'Nederlands', 'NL'],
+  ['hi', 'हिन्दी', 'हिन्दी'],
+];
+const langHref = (code, current) => (code === 'en' && current !== 'en' ? '/?lang=en' : HOME[code]);
+const LANG_JS = "<script>(function(){var d=document.querySelector('[data-lang-picker]');if(!d)return;document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open){d.open=false;d.querySelector('summary').focus()}});document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false})})()</script>";
+// The language pill: a globe and the current short label. It opens a menu with one row per language. A real details/summary, so it works without JS.
+export const langPicker = (lang = 'en') => {
+  const cur = LANG_OPTIONS.find(([c]) => c === lang) || LANG_OPTIONS[0];
+  const rows = LANG_OPTIONS.map(([code, name]) => {
+    const on = code === lang;
+    return '<a href="' + esc(langHref(code, lang)) + '" hreflang="' + code + '" lang="' + code + '"' + (on ? ' aria-current="true"' : '') + '><span>' + esc(name) + '</span><span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span></a>';
+  }).join('');
+  return '<details class="lang" data-lang-picker>' +
+    '<summary aria-label="Language"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg>' +
+    '<span>' + esc(cur[2]) + '</span></summary><div class="lang-menu">' + rows + '</div></details>' + LANG_JS;
+};
 // The product switch: fleet, its podlytics page and host (free places to run a fleet pod). Same on all three pages.
 export const fleetSwitch = (lang = 'en') => [
   [HOME[lang] || '/', 'fleet', true],
