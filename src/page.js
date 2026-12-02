@@ -64,7 +64,7 @@ a{color:inherit}
 .top .lang-menu a[aria-current]{font-weight:600}
 .top .lang-menu .ck{color:var(--green)}
 @media (prefers-color-scheme:dark){.top .lang summary,.top .lang-menu{border-color:rgba(255,255,255,.2)}.top .lang summary{background:rgba(255,255,255,.06)}}
-@media (max-width:1100px){.top .swp a{white-space:nowrap}.top nav{min-width:0;flex:1;overflow-x:auto;scrollbar-width:none;gap:18px}.top nav a{white-space:nowrap}}
+@media (max-width:1250px){.top .swp a{white-space:nowrap}.top nav{min-width:0;flex:1;overflow-x:auto;scrollbar-width:none;gap:18px}.top nav a{white-space:nowrap}}
 .top nav a.spons{border:1px solid var(--green);color:var(--green);padding:6px 12px;font-weight:600}.top nav a.spons::after{display:none}.top nav a.spons:hover{background:var(--green);color:#fff}
 .sponsor{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.sponsor p{margin:0;max-width:760px}.sponsor .b{white-space:nowrap}
 .logo{display:inline-flex;align-items:center;gap:9px;font:800 26px/1 var(--serif);letter-spacing:-.03em;text-decoration:none}
@@ -176,7 +176,7 @@ export const topbar = ({ name, nav, cta, sw = [], current = '', lang = 'en' }) =
 export const LANG_OPTIONS = [
   ['en', 'English', 'EN'],
   ['nl', 'Nederlands', 'NL'],
-  ['hi', 'हिन्दी', 'हिन्दी'],
+  ['hi', 'हिन्दी', 'HI'],
 ];
 const langHref = (code, current) => (code === 'en' && current !== 'en' ? '/?lang=en' : HOME[code]);
 const LANG_JS = "<script>(function(){var d=document.querySelector('[data-lang-picker]');if(!d)return;document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open){d.open=false;d.querySelector('summary').focus()}});document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false})})()</script>";
