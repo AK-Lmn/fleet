@@ -130,7 +130,11 @@ const headerRows = () => [
     .map((p) => {
       const f = fieldsOf(p);
       const id = Object.keys(PROVIDERS).find((k) => PROVIDERS[k] === p);
-      if (f.length === 1) return [p.keyHeader, `your ${p.label} API key`, id, p.label];
+      if (f.length === 1) {
+        const label = f[0].label;
+        const credential = label === 'API key' ? `API key` : `key: ${label}`;
+        return [p.keyHeader, `your ${p.label} ${credential}`, id, p.label];
+      }
       const shape = f.map((x) => (x.optional ? `[${x.label}]` : x.label)).join(' : ');
       return [p.keyHeader, `your ${p.label} credentials in one value, the parts joined with colons: ${shape}${f.some((x) => x.optional) ? ' (square brackets are optional)' : ''}`, id, p.label];
     }),
