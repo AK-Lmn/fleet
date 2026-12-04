@@ -91,8 +91,12 @@ async function runPodInner(providers, keys, id, body, ctx = {}) {
   if (!raw.trim()) return { status: 400, error: 'command is required' };
   const wrapped = wrapCommand(raw, body);
   if (wrapped.error) return { status: 400, error: wrapped.error };
+  const cap = providers[ref.provider].maxRunSeconds;
+  if (wrapped.timeout && cap && wrapped.timeout > cap) {
+    return { status: 400, error: `${ref.provider} waits at most ${cap} s for one command; send timeout ${cap} or less, or split the command` };
+  }
   try {
-    const out = await providers[ref.provider].run(keys[ref.provider], ref.providerId, wrapped.command, ctx);
+    const out = await providers[ref.provider].run(keys[ref.provider], ref.providerId, wrapped.command, { ...ctx, timeout: wrapped.timeout ?? null });
     const exitCode = out.exitCode ?? null;
     const result = { stdout: out.stdout ?? '', stderr: out.stderr ?? '', exitCode };
     if (wrapped.timeout) result.timedOut = exitCode === 124;
@@ -281,7 +285,7 @@ export function providerState(p) {
 export function priceTable(providers, size = DEFAULT_SIZE) {
   return Object.entries(providers)
     .filter(([, p]) => !p.demo)
-    .map(([name, p]) => ({ provider: name, label: p.label, pricePerHour: p.price(size), note: p.note || '', untestedNote: p.untestedNote || '', source: p.priceSource, keyHeader: p.keyHeader, ...providerState(p) }))
+    .map(([name, p]) => ({ provider: name, label: p.label, pricePerHour: p.price(size), maxRunSeconds: p.maxRunSeconds ?? null, note: p.note || '', untestedNote: p.untestedNote || '', source: p.priceSource, keyHeader: p.keyHeader, ...providerState(p) }))
     // Providers nobody can start today (card, down, invitation) go last, so the first entry is one you can use.
     .sort((a, b) => (a.status === 'blocked') - (b.status === 'blocked') || (a.pricePerHour ?? Infinity) - (b.pricePerHour ?? Infinity));
 }

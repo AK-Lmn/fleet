@@ -13,6 +13,7 @@ const expiryOf = (id) => parseInt(String(id).split('-')[0], 36);
 export default {
   label: 'Demo (simulated)',
   keyHeader: 'X-Demo-Key',
+  maxRunSeconds: null,
   demo: true,
   priceSource: '',
   note: 'Not a real machine. Fleet answers like a provider so you can try the whole flow without an account.',

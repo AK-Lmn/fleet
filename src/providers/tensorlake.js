@@ -18,6 +18,7 @@ export const tensorlakeRam = (size) => Math.min(size.cpu * 8, Math.max(size.cpu,
 export default {
   label: 'Tensorlake',
   keyHeader: 'X-Tensorlake-Key',
+  maxRunSeconds: null,
   working: '2026-11-13', // real account run: start, run with env/cwd/timeout, files, timeout (exit 124), stop, stop again
   priceSource: 'https://docs.tensorlake.ai/platform/billing.md',
   note: 'MicroVMs billed per second on active CPU. Free plan: one 1 vCPU / 1 GB sandbox at a time; prepaid credits allow 4 vCPU / 16 GB.',

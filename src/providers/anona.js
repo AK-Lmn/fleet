@@ -7,6 +7,7 @@ const HOUR_2CPU_4GIB = 0.284; // orble.tech/sandboxes, 2026-11-15; Anona says pr
 export default e2bLike('compute.anonalabs.com', {
   label: 'Anona Compute',
   keyHeader: 'X-Anona-Key',
+  maxRunSeconds: null,
   working: undefined, // no real run yet
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   priceSource: 'https://anonalabs.com',

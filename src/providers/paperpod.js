@@ -21,6 +21,7 @@ export function readExec(r) {
 export default {
   label: 'PaperPod',
   keyHeader: 'X-Paperpod-Key',
+  maxRunSeconds: 600,
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   untestedNote: 'Written from PaperPod\'s API schema on 2026-11-15. It waits for its first run on a real account.',
   priceSource: 'https://paperpod.dev/docs',

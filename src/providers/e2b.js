@@ -61,6 +61,7 @@ export function e2bLike(domainName, meta) {
   e2bDomain: domainName,
   label: 'E2B',
   keyHeader: 'X-E2B-Key',
+  maxRunSeconds: null,
   working: undefined, // a provider built on this is untested until its own file sets a date after scripts/real-check.mjs passed
   priceSource: 'https://e2b.dev/pricing',
   note: 'Memory is set by the E2B template, not by fleet. Up to 8 vCPU on the free tier.',

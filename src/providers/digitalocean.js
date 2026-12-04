@@ -72,6 +72,7 @@ const fleetd = (ip, token) => ({ base: `http://${ip}`, headers: { authorization:
 export default {
   label: 'DigitalOcean',
   keyHeader: 'X-Digitalocean-Key',
+  maxRunSeconds: 600,
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   blocked: { kind: 'card', note: 'DigitalOcean asks for a card when you sign up, so we cannot test it for free.' },
   priceSource: 'https://www.digitalocean.com/pricing/droplets',

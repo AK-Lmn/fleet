@@ -39,6 +39,7 @@ const unpack = (s) => {
 export default {
   label: 'Blaxel',
   keyHeader: 'X-Blaxel-Key',
+  maxRunSeconds: 60,
   working: '2026-11-12', // real account run: start, run with env/cwd/timeout, files, timeout (exit 124), stop, stop again
   priceSource: 'https://blaxel.ai/pricing',
   note: 'Billed on memory only (1 vCPU per 2 GB); standby is free. Commands answer within 60 s.',

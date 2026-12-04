@@ -21,6 +21,7 @@ const hdr = (token) => ({ authorization: `Bearer ${token}` });
 export default {
   label: 'Fleet pod',
   keyHeader: 'X-Fleetpod-Key',
+  maxRunSeconds: 600,
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   untestedNote: 'Runs on a host you set up yourself with fleetd. It passes tests against a real local fleetd and waits for its first run on a real host. Free hosts are listed on host.flisk.si.',
   priceSource: 'https://github.com/flisk-sh/fleet/tree/main/fleetd',

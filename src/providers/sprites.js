@@ -40,6 +40,7 @@ async function chunksOf(res) {
 export default {
   label: 'Fly Sprites',
   keyHeader: 'X-Sprites-Key',
+  maxRunSeconds: null,
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   blocked: { kind: 'card', note: 'Fly asks for a card before it creates a Sprite on an account whose trial ended, so we cannot test it for free.' },
   priceSource: 'https://fly.io/pricing',

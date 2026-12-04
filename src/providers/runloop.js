@@ -31,6 +31,7 @@ const out = (r) => ({ stdout: r?.stdout ?? '', stderr: r?.stderr ?? '', exitCode
 export default {
   label: 'Runloop',
   keyHeader: 'X-Runloop-Key',
+  maxRunSeconds: null,
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   blocked: { kind: 'invite', note: 'Runloop sign-up is by invitation only (waitlist: support@runloop.ai), so we cannot test it yet.' },
   priceSource: 'https://www.runloop.ai/pricing',
