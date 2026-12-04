@@ -497,6 +497,19 @@ describe('MCP', () => {
     gone(await req('DELETE', `/v1/pods/${pod.id}`, undefined, as));
     expect((await req('POST', `/v1/pods/${pod.id}/run`, { command: 'id' })).status).toBe(200);
   });
+  test('the MCP tools refuse a pod another login owns, and still work for the owner', async () => {
+    const { env, req } = await setup();
+    const pod = await (await req('POST', '/v1/pods', {})).json();
+    const as = { authorization: `Bearer ${(await createKey(env, 'mallory', 'x')).key}` };
+    const call = async (name, args, h) => (await (await req('POST', '/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: { id: pod.id, ...args } } }, h)).json()).result;
+    for (const [name, args] of [['pod_run', { command: 'id' }], ['pod_read_file', { path: '/a' }], ['pod_write_file', { path: '/a', content: 'x' }], ['pod_stop', {}]]) {
+      const r = await call(name, args, as);
+      expect(r.isError).toBe(true);
+      expect(r.content[0].text).toContain('no such pod');
+    }
+    expect((await call('pod_run', { command: 'id' })).isError).toBe(false);
+    expect((await call('pod_stop', {})).isError).toBe(false);
+  });
   test('the owner can stop a pod twice and a pod id that was never recorded is 404', async () => {
     const { req } = await setup();
     const pod = await (await req('POST', '/v1/pods', {})).json();
