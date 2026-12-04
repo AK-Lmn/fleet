@@ -97,6 +97,12 @@ export async function listPods(env, login) {
   return results.map(podRow);
 }
 
+// Does this login own the pod? Direct lookup, not listPods, which stops at MAX_PODS. Stopped pods still count, so a second stop stays idempotent.
+export async function podOwnedBy(env, login, id) {
+  const r = await env.DB.prepare('SELECT 1 AS ok FROM fleet_pods WHERE login = ? AND ref = ? LIMIT 1').bind(login, podRef(id)).first();
+  return Boolean(r);
+}
+
 // How many pods this login started today: one indexed range read, no write.
 export async function podsStartedToday(env, login) {
   const day = nowIso().slice(0, 10);

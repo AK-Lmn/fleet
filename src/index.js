@@ -10,7 +10,7 @@ import { docsPage, skillMd, DOCS_CSS } from './docs.js';
 import { pricingPage, PRICING_CSS } from './pricing.js';
 import { measured, podlyticsData, podlyticsPage } from './podlytics.js';
 import { cabinetPage } from './console.js';
-import { getDefaultProvider, setDefaultProvider, connectedKeys, connectProvider, disconnectProvider, listConnections, checkLimits, createKey, getLimits, LIMIT_DEFAULTS, callItem, listCalls, listKeys, listPodCalls, listPods, logCall, accessForKey, podListItem, podRef, podStatus, podsStartedToday, recordPod, revokeKey, setLimits } from './store.js';
+import { getDefaultProvider, setDefaultProvider, connectedKeys, connectProvider, disconnectProvider, listConnections, checkLimits, createKey, getLimits, LIMIT_DEFAULTS, callItem, listCalls, listKeys, listPodCalls, listPods, logCall, accessForKey, podListItem, podOwnedBy, podRef, podStatus, podsStartedToday, recordPod, revokeKey, setLimits } from './store.js';
 import { overMinuteLimit, PODS_PER_DAY } from './limit.js';
 import { vaultReady } from './vault.js';
 import { assetResponse, llmsTxt, robotsTxt, securityTxt, sitemapXml } from './seo.js';
@@ -451,6 +451,7 @@ async function handleCore(request, env = {}, opts = {}) {
   const m = /^\/v1\/pods\/([^/]+)(\/run|\/files|\/public)?$/.exec(path);
   if (m) {
     const id = decodeURIComponent(m[1]);
+    if (!(await podOwnedBy(env, login, id))) return json(404, { error: 'no such pod' });
     if (m[2] === '/run' && request.method === 'POST') {
       const body = await readJson(request);
       if (!body) return json(400, { error: 'body is not JSON' });

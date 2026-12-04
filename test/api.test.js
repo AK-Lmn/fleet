@@ -484,6 +484,26 @@ describe('MCP', () => {
     const ok = await (await req('POST', '/mcp', { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'pod_list', arguments: {} } }, as)).json();
     expect(ok.result.isError).toBe(false);
   });
+  test("another login cannot run, read, write, expose or stop a pod it does not own", async () => {
+    const { env, req } = await setup();
+    const pod = await (await req('POST', '/v1/pods', {})).json();
+    const other = (await createKey(env, 'mallory', 'x')).key;
+    const as = { authorization: `Bearer ${other}` };
+    const gone = (r) => expect(r.status).toBe(404);
+    gone(await req('POST', `/v1/pods/${pod.id}/run`, { command: 'id' }, as));
+    gone(await req('GET', `/v1/pods/${pod.id}/files?path=/etc/passwd`, undefined, as));
+    gone(await req('PUT', `/v1/pods/${pod.id}/files`, { path: '/a', content: 'x' }, as));
+    gone(await req('POST', `/v1/pods/${pod.id}/public`, { port: 3000 }, as));
+    gone(await req('DELETE', `/v1/pods/${pod.id}`, undefined, as));
+    expect((await req('POST', `/v1/pods/${pod.id}/run`, { command: 'id' })).status).toBe(200);
+  });
+  test('the owner can stop a pod twice and a pod id that was never recorded is 404', async () => {
+    const { req } = await setup();
+    const pod = await (await req('POST', '/v1/pods', {})).json();
+    expect((await req('DELETE', `/v1/pods/${pod.id}`)).status).toBe(200);
+    expect((await req('DELETE', `/v1/pods/${pod.id}`)).status).toBe(200);
+    expect((await req('POST', '/v1/pods/pod_mid_never/run', { command: 'ls' })).status).toBe(404);
+  });
   test('a read-only key is refused on the write routes of the HTTP API but can list pods', async () => {
     const { env, req } = await setup();
     const ro = (await createKey(env, 'octo', 'monitor', 'read')).key;
