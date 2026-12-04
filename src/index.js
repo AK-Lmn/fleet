@@ -110,6 +110,7 @@ const podCtx = (env, login, fetchImpl, waitUntil = null) => {
     fetchImpl,
     getLimits: getLimitsOnce,
     record: (type, data) => recordPod(env, login, type, data),
+    owns: (id) => podOwnedBy(env, login, id),
     listPods: async () => (await listPods(env, login)).filter((p) => !p.failedStart).map((p) => ({ ...podListItem(p), status: podStatus(p) })),
     log: (c) => {
       const write = logCall(env, login, c).catch(() => {});

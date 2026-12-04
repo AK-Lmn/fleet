@@ -89,6 +89,9 @@ export const TOOLS = [
 // A read-only fleet key may call only the tools marked readOnlyHint.
 export const READ_ONLY_TOOLS = TOOLS.filter((t) => t.annotations.readOnlyHint).map((t) => t.name);
 
+// Tools that act on an existing pod by id.
+const POD_ID_TOOLS = new Set(['pod_run', 'pod_stop', 'pod_write_file', 'pod_read_file']);
+
 const reply = (id, result) => ({ jsonrpc: '2.0', id, result });
 const fail = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
 
@@ -110,7 +113,9 @@ export async function handleMcp(message, providers, keys, ctx) {
       return fail(id, -32001, `${params.name} is not allowed: this fleet key is read-only (it can call ${READ_ONLY_TOOLS.join(', ')})`);
     }
     let out;
-    if (params?.name === 'pod_create') out = await createPod(providers, keys, args, ctx);
+    // Same rule as the HTTP pod routes: a pod that is not yours does not exist. No ownership check in ctx means no access.
+    if (POD_ID_TOOLS.has(params?.name) && !(await ctx?.owns?.(args.id))) out = { status: 404, error: 'no such pod' };
+    else if (params?.name === 'pod_create') out = await createPod(providers, keys, args, ctx);
     else if (params?.name === 'pod_run') out = await runPod(providers, keys, args.id, args, ctx);
     else if (params?.name === 'pod_stop') out = await stopPod(providers, keys, args.id, ctx);
     else if (params?.name === 'pod_write_file') out = await writeFile(providers, keys, args.id, args, ctx);
