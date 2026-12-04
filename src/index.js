@@ -164,15 +164,17 @@ const BROWSER_ORIGINS = new Set(['https://practice.flisk.si']);
 const corsPath = (path) => path === '/v1/pods' || path.startsWith('/v1/pods/');
 
 // A plain-HTTP request is sent to the same address on https (path and query kept). Local development hosts stay on http.
-export function httpsRedirect(rawUrl) {
+// Non-GET/HEAD requests use 308 so clients preserve method and body instead of rewriting to GET.
+export function httpsRedirect(rawUrl, method = 'GET') {
   const u = new URL(rawUrl);
   if (u.protocol !== 'http:' || isLocalHost(u.hostname)) return null;
   u.protocol = 'https:';
-  return new Response(null, { status: 301, headers: { location: u.href } });
+  const status = method === 'GET' || method === 'HEAD' ? 301 : 308;
+  return new Response(null, { status, headers: { location: u.href } });
 }
 
 async function route(request, env = {}, opts = {}) {
-  const plain = httpsRedirect(request.url);
+  const plain = httpsRedirect(request.url, request.method);
   if (plain) return plain;
   const origin = request.headers.get('origin') || '';
   const path = new URL(request.url).pathname.replace(/\/+$/, '');

@@ -22,6 +22,14 @@ test('https:// is unchanged', async () => {
   expect(res.headers.get('location')).toBeNull();
 });
 
+test('non-GET/HEAD methods get 308 so method and body are preserved', async () => {
+  for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
+    const res = await req('http://fleet.flisk.si/v1/pods?x=1', method);
+    expect(res.status).toBe(308);
+    expect(res.headers.get('location')).toBe('https://fleet.flisk.si/v1/pods?x=1');
+  }
+});
+
 test('local development hosts stay on http', async () => {
   for (const host of ['localhost:8787', '127.0.0.1:8787', '[::1]:8787', 'fleet.localhost', 'fleet.test']) {
     expect((await req(`http://${host}/health`)).status).toBe(200);
