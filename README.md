@@ -10,7 +10,7 @@ Status: active, live at https://fleet.flisk.si. Sign in with GitHub to reach the
 
 Compare providers and prices at https://fleet.flisk.si/pricing. For each provider's status, the header for its key, its price and its source, use the API (`GET /v1/prices`, no key needed). All of it is read from each provider's own file in `src/providers/`, so this README does not repeat it and cannot go stale.
 
-Most providers need one API key. Three need more, joined with colons in one header value (the cabinet's Providers page has one input per part): Blaxel `workspace:key`, Vercel `token:projectId[:teamId]`, boat `key[:organization]`.
+Most providers need one API key. Fleet pod needs `token@https://your-fleetd-address`, and Railway needs a project token from the project's Tokens settings. Three providers use colon-separated values in one header (the cabinet's Providers page has one input per part): Blaxel `workspace:key`, Vercel `token:projectId[:teamId]`, boat `key[:organization]`.
 
 Working means fleet has started, run commands and files in, and stopped pods on a real account of that provider. **Untested** providers are built from public docs and pass tests against fake replies, so they should work; they wait for a test on a real account (`bun scripts/real-check.mjs`). **Blocked** providers cannot be tested yet: the provider is down, asks for a card, or is invitation only. Have an account at one of them, or want another provider ([#4](https://github.com/flisk-sh/fleet/issues/4))? Help is welcome.
 
