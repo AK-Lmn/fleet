@@ -17,6 +17,7 @@ describe.each(real)('provider %s', (id, p) => {
     expect(p.keyHeader).toMatch(/^X-[A-Za-z0-9-]+-Key$/);
     expect(p.priceSource).toMatch(/^https:\/\//);
     for (const fn of ['price', 'create', 'run', 'stop']) expect(typeof p[fn]).toBe('function');
+    expect(p.maxRunSeconds === null || (Number.isInteger(p.maxRunSeconds) && p.maxRunSeconds > 0)).toBe(true);
   });
   test('price is a number (USD per hour) or null when the size is not offered', () => {
     const price = p.price({ cpu: 2, ram: 4 });

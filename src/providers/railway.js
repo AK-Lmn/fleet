@@ -28,6 +28,7 @@ export function unpackRailway(id) {
 export default {
   label: 'Railway Sandboxes',
   keyHeader: 'X-Railway-Key',
+  maxRunSeconds: 10,
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   untestedNote: 'Written from Railway\'s TypeScript SDK on 2026-11-15. It waits for its first run on a real account.',
   priceSource: 'https://docs.railway.com/sandboxes',
@@ -67,10 +68,12 @@ export default {
     return { id: pack(env, sb.id) };
   },
 
-  async run(key, id, command, { fetchImpl = fetch } = {}) {
+  async run(key, id, command, { fetchImpl = fetch, timeout = null } = {}) {
     const { env, sid } = unpackRailway(id);
-    const r = (await gql(fetchImpl, key, 'mutation($e: String!, $id: String!, $c: String!, $t: Int) { sandboxExec(environmentId: $e, id: $id, command: $c, timeoutSec: $t) { exitCode stdout stderr truncated timedOut } }', { e: env, id: sid, c: command, t: 10 })).sandboxExec || {};
-    return { stdout: r.stdout ?? '', stderr: (r.stderr ?? '') + (r.timedOut ? '\n[Railway stopped the command after 10 s]' : ''), exitCode: r.timedOut ? 124 : r.exitCode ?? null };
+    const t = timeout ?? 10;
+    const r = (await gql(fetchImpl, key, 'mutation($e: String!, $id: String!, $c: String!, $t: Int) { sandboxExec(environmentId: $e, id: $id, command: $c, timeoutSec: $t) { exitCode stdout stderr truncated timedOut } }', { e: env, id: sid, c: command, t })).sandboxExec || {};
+    if (r.timedOut && timeout === null) throw new Error(`Railway stopped the command after ${t} s`);
+    return { stdout: r.stdout ?? '', stderr: (r.stderr ?? '') + (r.timedOut ? `\n[Railway stopped the command after ${t} s]` : ''), exitCode: r.timedOut ? 124 : r.exitCode ?? null };
   },
 
   async publicUrl(key, id, port, { fetchImpl = fetch, startup = '' } = {}) {

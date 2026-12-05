@@ -9,6 +9,7 @@ const GIB_HOUR = 0.013;
 export default e2bLike('getrollouts.dev', {
   label: 'getrollouts',
   keyHeader: 'X-Getrollouts-Key',
+  maxRunSeconds: null,
   working: '2026-12-01', // real account run with fleet's calls: start, run with env/cwd, exit code, files, timeout (exit 124), info, stop, stop again (404), public pod with autoPause/autoResume and its URL without a token
   priceSource: 'https://getrollouts.dev/#pricing',
   // Third-party facts for the /podlytics Isolation & state tab (tier: 1 microVM, 2 gVisor, 3 container). The vendor's own pages.

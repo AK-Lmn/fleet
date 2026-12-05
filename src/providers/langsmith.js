@@ -17,6 +17,7 @@ export const langsmithRam = (size) => Math.min(size.cpu * 6, Math.max(size.cpu *
 export default {
   label: 'LangSmith Sandboxes',
   keyHeader: 'X-Langsmith-Key',
+  maxRunSeconds: 120,
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   priceSource: 'https://docs.langchain.com/langsmith/pricing-plans',
   note: 'MicroVMs billed in LangSmith usage units ($1 each). Memory is 2 to 6 GiB per vCPU, up to 16 vCPU. Web egress is restricted on non-Enterprise plans.',

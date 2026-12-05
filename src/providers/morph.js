@@ -15,6 +15,7 @@ export const morphMcu = (size) => Math.max(size.cpu, size.ram / 4);
 export default {
   label: 'Morph',
   keyHeader: 'X-Morph-Key',
+  maxRunSeconds: null,
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   blocked: { kind: 'card', note: 'Morph answered 402 "payment required" to a new account with no billing set up, so we cannot test it for free.' },
   priceSource: 'https://cloud.morph.so/web/subscribe',

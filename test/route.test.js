@@ -146,3 +146,63 @@ describe('public pods and public URLs', () => {
     expect((await publicUrl({ a }, { a: 'ka' }, 'pod_a_a-1', { port: 3000 })).status).toBe(410);
   });
 });
+
+describe('run timeout caps', () => {
+  test('timeout above provider maxRunSeconds returns 400 naming the provider and cap', async () => {
+    const providers = {
+      capped: {
+        label: 'Capped',
+        keyHeader: 'X-Capped-Key',
+        maxRunSeconds: 600,
+        price: () => 0.05,
+        async create() { return { id: 'sb1' }; },
+        async run() { throw new Error('should not be called'); },
+        async stop() {},
+      },
+    };
+    const r = await runPod(providers, { capped: 'k' }, 'pod_capped_sb1', { command: 'sleep 900', timeout: 1200 });
+    expect(r.status).toBe(400);
+    expect(r.error).toContain('capped');
+    expect(r.error).toContain('600');
+  });
+
+  test('timeout at or below maxRunSeconds returns exitCode 124 and timedOut: true', async () => {
+    const providers = {
+      capped: {
+        label: 'Capped',
+        keyHeader: 'X-Capped-Key',
+        maxRunSeconds: 600,
+        price: () => 0.05,
+        async create() { return { id: 'sb1' }; },
+        async run() { return { stdout: '', stderr: '', exitCode: 124 }; },
+        async stop() {},
+      },
+    };
+    const r = await runPod(providers, { capped: 'k' }, 'pod_capped_sb1', { command: 'sleep 900', timeout: 600 });
+    expect(r.status).toBe(200);
+    expect(r.result.exitCode).toBe(124);
+    expect(r.result.timedOut).toBe(true);
+  });
+
+  test('railway plain run with 10s cut surfaces as 502 provider error, not silent 124', async () => {
+    const railway = (await import('../src/providers/railway.js')).default;
+    const providers = { railway };
+    const fetchImpl = async () => new Response(JSON.stringify({
+      data: { sandboxExec: { exitCode: null, stdout: '', stderr: '', truncated: false, timedOut: true } },
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+    const r = await runPod(providers, { railway: 'k' }, 'pod_railway_env~sb1', { command: 'npm install' }, { fetchImpl });
+    expect(r.status).toBe(502);
+    expect(r.error).toContain('railway');
+    expect(r.result?.exitCode).not.toBe(124);
+  });
+
+  test('priceTable exposes maxRunSeconds', () => {
+    const providers = {
+      a: { label: 'A', keyHeader: 'X-A-Key', maxRunSeconds: 60, price: () => 0.1, priceSource: 'https://a.test' },
+      b: { label: 'B', keyHeader: 'X-B-Key', maxRunSeconds: null, price: () => 0.2, priceSource: 'https://b.test' },
+    };
+    const rows = priceTable(providers);
+    expect(rows.find((r) => r.provider === 'a').maxRunSeconds).toBe(60);
+    expect(rows.find((r) => r.provider === 'b').maxRunSeconds).toBeNull();
+  });
+});

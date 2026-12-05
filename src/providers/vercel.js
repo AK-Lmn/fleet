@@ -59,6 +59,7 @@ const unpack = (id) => {
 export default {
   label: 'Vercel',
   keyHeader: 'X-Vercel-Key',
+  maxRunSeconds: 600,
   working: '2026-11-12', // real account run: start, run with env/cwd/timeout, files, timeout (exit 124), stop, stop again
   priceSource: 'https://vercel.com/docs/sandbox/pricing',
   note: 'Key is "<token>:<project id>[:<team id>]". 2 GB per vCPU. CPU is billed only while busy, so the price shown is the most.',

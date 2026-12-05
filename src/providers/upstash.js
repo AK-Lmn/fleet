@@ -16,6 +16,7 @@ const auth = (key) => ({ 'x-box-api-key': key });
 export default {
   label: 'Upstash Box',
   keyHeader: 'X-Upstash-Key',
+  maxRunSeconds: null,
   working: '2026-11-12', // real account run: start, run with env/cwd/timeout, files, timeout (exit 124), stop, stop again
   priceSource: 'https://upstash.com/docs/box/overall/pricing',
   note: 'Sizes 2/4, 4/8 or 8/16 (vCPU/GB), billed only while the CPU works. US East only.',

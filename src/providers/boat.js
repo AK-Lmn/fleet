@@ -19,6 +19,7 @@ const auth = (key) => {
 export default {
   label: 'boat',
   keyHeader: 'X-Boat-Key',
+  maxRunSeconds: 600,
   help: 'https://github.com/flisk-sh/fleet/issues/1', // never run against a real account
   blocked: { kind: 'card', note: 'boat asks for a card to start its 7-day trial (then $20 a month), so we cannot test it for free.' },
   priceSource: 'https://docs.boat.dev/pricing',

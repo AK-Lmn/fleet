@@ -21,6 +21,7 @@ const unpack = (s) => {
 export default {
   label: 'Hopx',
   keyHeader: 'X-Hopx-Key',
+  maxRunSeconds: 600,
   help: 'https://github.com/flisk-sh/fleet/issues/4',
   blocked: { kind: 'down', note: 'Hopx\'s API has answered every request with error 526 (invalid certificate) since 2026-11-12, so nobody can sign in or test it right now.' },
   priceSource: 'https://hopx.ai/pricing',
