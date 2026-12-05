@@ -208,8 +208,8 @@ describe('free-plan guards and demo pods', () => {
   test('the daily pod cap answers 429 without starting anything', async () => {
     const { env, req } = await setup();
     const day = new Date().toISOString();
-    const insert = env.DB.raw.prepare("INSERT INTO fleet_pods (login, started, moved_from) VALUES ('octo', ?, '[]')");
-    for (let i = 0; i < 300; i++) insert.run(day);
+    const insert = env.DB.raw.prepare("INSERT INTO fleet_pods (ref, login, started, moved_from) VALUES (?, 'octo', ?, '[]')");
+    for (let i = 0; i < 300; i++) insert.run(`pod_${i}`, day);
     const r = await req('POST', '/v1/pods', {});
     expect(r.status).toBe(429);
     expect((await r.json()).error).toContain('daily pod limit');
