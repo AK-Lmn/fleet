@@ -104,9 +104,10 @@ export async function podOwnedBy(env, login, id) {
 }
 
 // How many pods this login started today: one indexed range read, no write.
+// Only rows with a non-null ref represent a pod that actually started (failed starts have ref IS NULL).
 export async function podsStartedToday(env, login) {
   const day = nowIso().slice(0, 10);
-  const r = await env.DB.prepare('SELECT COUNT(*) AS c FROM fleet_pods WHERE login = ? AND started >= ?').bind(login, day).first();
+  const r = await env.DB.prepare('SELECT COUNT(*) AS c FROM fleet_pods WHERE login = ? AND started >= ? AND ref IS NOT NULL').bind(login, day).first();
   return r?.c ?? 0;
 }
 
