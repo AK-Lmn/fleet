@@ -72,7 +72,8 @@ export default {
     const { env, sid } = unpackRailway(id);
     const t = timeout ?? 10;
     const r = (await gql(fetchImpl, key, 'mutation($e: String!, $id: String!, $c: String!, $t: Int) { sandboxExec(environmentId: $e, id: $id, command: $c, timeoutSec: $t) { exitCode stdout stderr truncated timedOut } }', { e: env, id: sid, c: command, t })).sandboxExec || {};
-    return { stdout: r.stdout ?? '', stderr: (r.stderr ?? '') + (r.timedOut ? '\n[Railway stopped the command after 10 s]' : ''), exitCode: r.timedOut ? 124 : r.exitCode ?? null };
+    if (r.timedOut && timeout === null) throw new Error(`Railway stopped the command after ${t} s`);
+    return { stdout: r.stdout ?? '', stderr: (r.stderr ?? '') + (r.timedOut ? `\n[Railway stopped the command after ${t} s]` : ''), exitCode: r.timedOut ? 124 : r.exitCode ?? null };
   },
 
   async publicUrl(key, id, port, { fetchImpl = fetch, startup = '' } = {}) {

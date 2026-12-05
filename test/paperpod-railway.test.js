@@ -77,12 +77,15 @@ describe('railway', () => {
     await expect(railway.create('tok', size, fakeFetch([{ body: { errors: [{ message: 'Not Authorized' }] } }]))).rejects.toThrow('Railway: Not Authorized');
   });
 
-  test('run is sandboxExec; a 10 s timeout reads as exit 124', async () => {
+  test('run is sandboxExec; a requested timeout reads as exit 124', async () => {
     const f = fakeFetch([{ body: { data: { sandboxExec: { exitCode: 0, stdout: 'hi\n', stderr: '', truncated: false, timedOut: false } } } }]);
     expect(await railway.run('tok', 'env1~sb1', 'echo hi', f)).toEqual({ stdout: 'hi\n', stderr: '', exitCode: 0 });
     expect(f.calls[0].body.variables).toEqual({ e: 'env1', id: 'sb1', c: 'echo hi', t: 10 });
     const t = fakeFetch([{ body: { data: { sandboxExec: { exitCode: -1, stdout: '', stderr: '', timedOut: true } } } }]);
-    expect((await railway.run('tok', 'env1~sb1', 'sleep 60', t)).exitCode).toBe(124);
+    expect(await railway.run('tok', 'env1~sb1', 'sleep 60', { fetchImpl: t.fetchImpl, timeout: 5 })).toEqual({
+      stdout: '', stderr: '\n[Railway stopped the command after 5 s]', exitCode: 124,
+    });
+    expect(t.calls[0].body.variables.t).toBe(5);
   });
 
   test('a public link is the domain Railway made for that port; other ports are refused', async () => {
