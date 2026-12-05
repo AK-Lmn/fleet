@@ -263,7 +263,7 @@ function keysSection({ keys, newKey, error }) {
     )
     .join('');
   return `${error ? `<div class="err">${esc(error)}</div>` : ''}${made}
-<form class="row" method="post" action="/console/keys"><input type="text" name="name" maxlength="40" placeholder="Key name, for example ci" aria-label="Key name"><select name="scope" aria-label="Key access"><option value="full">Full access</option><option value="read">Read-only (list pods, read files)</option></select><button class="b inv" type="submit">Create key</button><span class="note" style="margin:0">Up to ${MAX_KEYS} active keys.</span></form>
+<form class="row" method="post" action="/console/keys"><input type="text" name="name" maxlength="40" placeholder="Key name, for example ci" aria-label="Key name"><select name="scope" aria-label="Key access"><option value="full">Full access</option><option value="read">Read-only (list pods, read files and history)</option></select><button class="b inv" type="submit">Create key</button><span class="note" style="margin:0">Up to ${MAX_KEYS} active keys.</span></form>
 ${keys.length ? `<div class="scroll" style="margin-top:22px"><table><tr><th>Name</th><th>Access</th><th>Key</th><th>Created</th><th>Last used</th><th></th></tr>${rows}</table></div>` : '<div class="box"><b>Create your first key</b><p class="note">A fleet key goes in the Authorization header of every API and MCP call.</p></div>'}
 <p class="note">"Last used" updates at most once an hour.</p>`;
 }

@@ -438,8 +438,8 @@ async function handleCore(request, env = {}, opts = {}) {
   if (await overMinuteLimit(login, { cache: env.LIMIT_CACHE })) return json(429, { error: 'too many requests for this account: at most 120 a minute. Wait a minute' });
   const keys = await keysFor(request, env, login, providers);
   const ctx = { ...podCtx(env, login, fetchImpl, waitUntil), scope: access.scope };
-  // A read-only key may list pods and read files, nothing else.
-  const readOnlyCall = request.method === 'GET' && (path === '/v1/pods' || /^\/v1\/pods\/[^/]+\/files$/.test(path));
+  // A read-only key may list pods and read their files and history.
+  const readOnlyCall = request.method === 'GET' && (path === '/v1/pods' || /^\/v1\/pods\/[^/]+\/(?:files|history)$/.test(path));
 
   if (path === '/mcp') {
     if (request.method !== 'POST') return json(405, { error: 'POST only' });
@@ -470,7 +470,7 @@ async function handleCore(request, env = {}, opts = {}) {
     return json(405, { error: 'GET, PUT or DELETE' });
   }
 
-  if (access.scope === 'read' && !readOnlyCall) return json(403, { error: 'this fleet key is read-only: it can list pods and read files, nothing else. Use a full key for this call' });
+  if (access.scope === 'read' && !readOnlyCall) return json(403, { error: 'this fleet key is read-only: it can list pods, read files, and read history. Use a full key for this call' });
 
   if (path === '/v1/pods' && request.method === 'POST') {
     const body = await readJson(request);
