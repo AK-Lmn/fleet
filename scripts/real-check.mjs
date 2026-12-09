@@ -36,7 +36,7 @@ const id = start.data.id;
 if (id) {
   const pod = `/v1/pods/${encodeURIComponent(id)}`;
   try {
-    await call('run with env, cwd, timeout', 'POST', `${pod}/run`, { command: 'echo "$A"; pwd', env: { A: "it's ok" }, cwd: '/tmp', timeout: 20 }, (s, d) => s === 200 && d.stdout === "it's ok\n/tmp\n" && d.exitCode === 0);
+    await call('run with env, cwd, timeout', 'POST', `${pod}/run`, { command: 'echo "$A"; pwd', env: { A: "it's ok" }, cwd: '/tmp', timeout: 5 }, (s, d) => s === 200 && d.stdout === "it's ok\n/tmp\n" && d.exitCode === 0);
     await call('write a file', 'PUT', `${pod}/files`, { path: 'fleet-test/a b.txt', content: 'héllo' }, (s, d) => s === 200 && d.bytes === 6);
     await call('read it back', 'GET', `${pod}/files?path=${encodeURIComponent('fleet-test/a b.txt')}`, null, (s, d) => s === 200 && d.content === 'héllo');
     await call('time out a command', 'POST', `${pod}/run`, { command: 'sleep 30', timeout: 2 }, (s, d) => s === 200 && d.timedOut === true);
