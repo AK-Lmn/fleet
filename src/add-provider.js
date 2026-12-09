@@ -70,13 +70,15 @@ import { call } from './http.js';
 
 const API = 'https://api.example.com'; // TODO
 const auth = (key) => ({ authorization: \`Bearer \${key}\` });
+const CPU_HOUR = 0; // TODO: USD per vCPU-hour from the provider's price page
+const GIB_HOUR = 0; // TODO: USD per GiB-hour
 
 export default {
   label: '${name}',
   keyHeader: '${header}',
   working: undefined, // set to 'YYYY-MM-DD' only after scripts/real-check.mjs passed
   priceSource: 'https://example.com/pricing', // TODO
-  price: (size) => (size.cpu > 8 ? null : null), // TODO: USD per hour for { cpu, ram }, null when not offered
+  price: (size) => (size.cpu > 8 ? null : Math.round((size.cpu * CPU_HOUR + size.ram * GIB_HOUR) * 1000) / 1000), // TODO: USD per hour for { cpu, ram }, null when not offered
   facts: { blurb: 'TODO', regions: ${JSON.stringify(regions)}, billing: '', credit: '', card: null, minimum: 0, maxCpu: 8, maxRam: 16, session: null, concurrent: null, startsPerDay: null, badges: [], source: 'https://example.com/pricing' },
   async create(key, size, { fetchImpl = fetch } = {}) {
     const r = await call(fetchImpl, \`\${API}/sandboxes\`, { method: 'POST', headers: auth(key), body: { cpu: size.cpu, memoryGb: size.ram } });
