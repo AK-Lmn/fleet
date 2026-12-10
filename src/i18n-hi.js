@@ -80,7 +80,7 @@ export const HI = {
   apiReturnsPrices: 'कीमत तालिका, कुंजी नहीं चाहिए',
   apiNote: (headers) => `अपनी fleet कुंजी Bearer टोकन के रूप में भेजें, और जिस प्रदाता पर आपका खाता है उसके लिए एक हेडर: ${headers}।`,
   mcpH2: 'इसे अपने एजेंट को दें',
-  mcpLede: 'fleet को Claude Code या Cursor में जोड़ें। आपके एजेंट को छह टूल मिलते हैं: pod_create, pod_run, pod_write_file, pod_read_file, pod_list, pod_stop।',
+  mcpLede: 'fleet को Claude Code या Cursor में जोड़ें। आपके एजेंट को सात टूल मिलते हैं: pod_create, pod_run, pod_write_file, pod_read_file, pod_list, pod_stop, provider_add।',
   artTitle: (a, b) => `हर प्रदाता के लिए एक लेन: ${a} कटा हुआ है, पॉड ${b} पर शुरू होता है`,
   exampleAria: 'उदाहरण रूट: एक प्रदाता 401 देता है, इसलिए fleet पॉड को अगले पर शुरू करता है',
   exampleTag: 'उदाहरण',
