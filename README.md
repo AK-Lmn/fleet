@@ -39,6 +39,8 @@ curl -X POST https://fleet.flisk.si/v1/pods \
 | `POST /v1/pods/:id/run` | `command`, `cwd?`, `env?`, `timeout?` | `stdout`, `stderr`, `exitCode`, `timedOut` (with `timeout`) |
 | `PUT /v1/pods/:id/files` | `path`, `content`, `encoding?` (`utf8` or `base64`) | `path`, `bytes` |
 | `GET /v1/pods/:id/files?path=` | | `path`, `bytes`, `encoding`, `content` |
+| `POST /v1/pods/:id/public` | `port` | `url` |
+| `GET /v1/pods/:id/history` | | `calls` |
 | `GET /v1/pods?status=` | | `pods`: id, provider, size, price, times, status |
 | `GET /v1/pods/:id/history` | | `history`: tool, command or file path, exit code, status, time |
 | `DELETE /v1/pods/:id` | | `stopped` |
