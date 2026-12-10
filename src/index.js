@@ -497,7 +497,9 @@ async function handleCore(request, env = {}, opts = {}) {
   if (path === '/v1/pods' && request.method === 'POST') {
     const body = await readJson(request);
     if (!body) return apiJson(400, { error: 'body is not JSON' });
-    return apiOut(await createPod(providers, keys, body, ctx));
+    const def = body.provider === undefined && body.order === undefined ? await getDefaultProvider(env, login) : null;
+    const reqBody = def && providers[def] && (providers[def].demo || keys[def]) ? { ...body, provider: def } : body;
+    return apiOut(await createPod(providers, keys, reqBody, ctx));
   }
   if (path === '/v1/pods' && request.method === 'GET') {
     const want = url.searchParams.get('status');

@@ -405,6 +405,17 @@ describe('connect a provider once', () => {
     expect(env.DB.raw.query('SELECT default_provider AS d FROM fleet_prefs').get().d).toBe('mid');
     const t = await (await page('GET', '/console?section=try')).text();
     expect(t).toMatch(/<option value="mid" selected>/);
+    // POST /v1/pods without provider/order honors the saved default over a cheaper connected provider (#185)
+    await page('POST', '/console/providers/cheap/connect', { key: 'cheap-secret-key-1234' });
+    const k = await (await page('POST', '/console/keys', { name: 'def-test' })).text();
+    const token = /fleet_[A-Za-z0-9_-]+/.exec(k)[0];
+    const started = await handle(new Request(`${ORIGIN}/v1/pods`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ cpu: 1, ram: 1 }),
+    }), env, { providers });
+    expect(started.status).toBe(201);
+    expect((await started.json()).provider).toBe('mid');
   });
   test('try a pod uses the connected key when none is pasted', async () => {
     const { env, page } = await connectedSetup();
